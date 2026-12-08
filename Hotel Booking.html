@@ -324,7 +324,7 @@
       </div>
       <div class="hint" style="line-height:1.7">評估通過後，可以單堂形式加入學院 S1 課堂（每堂 $622，歡迎向職員查詢學位）；退房 48 小時內報讀學期，已付堂費可全數抵扣。學位有限，以職員 WhatsApp 確認為準。</div>
       <input type="hidden" id="f-ac" value="0"/>
-      <div id="f-ac-box" class="hint" style="margin-top:10px">填寫 WhatsApp 號碼、毛孩名字及入住／離開日期後，即可揀選試堂日子。</div>
+      <div id="f-ac-box" class="hint" style="margin-top:10px">填寫 WhatsApp 號碼、毛孩名字及入住／離開日期後，即可選擇試堂日子。</div>
     </div>
 
     <div class="section-divider"><span>接送服務</span></div>
@@ -716,7 +716,7 @@ function acRender(){
   _acSel=_acSel.filter(d=>days.some(x=>x.date===d));
   document.getElementById('f-ac').value=_acSel.length?String(_acSel.length):'0';
   if(phone.length!==8||!dog||!document.getElementById('f-ci-date')?.value||!document.getElementById('f-co-date')?.value){
-    box.innerHTML='填寫 WhatsApp 號碼、毛孩名字及入住／離開日期後，即可揀選試堂日子。'; return; }
+    box.innerHTML='填寫 WhatsApp 號碼、毛孩名字及入住／離開日期後，即可選擇試堂日子。'; return; }
   if(!_acSlots||_acLookPhone!==phone){ box.innerHTML='正在查詢學位…'; return; }
   const st=acDogState();
   if(st.used){ _acSel=[]; document.getElementById('f-ac').value='0';
@@ -727,7 +727,7 @@ function acRender(){
     const on=_acSel.includes(s.date), full=(s.hotelRemaining||0)<=0;
     const dd=s.date.slice(5).replace('-','/');
     return `<button type="button" ${full&&!on?'disabled':''} onclick="acToggle('${s.date}')" style="min-width:86px;padding:8px 10px;border-radius:10px;border:1.5px solid ${on?'var(--pw-navy)':'var(--pw-line,#e3dccb)'};background:${on?'var(--pw-paper,#fff)':'var(--pw-cream-soft,#f7f2e8)'};opacity:${full&&!on?.45:1};font:inherit;cursor:${full&&!on?'not-allowed':'pointer'}"><b>${dd}</b><br><span style="font-size:12px">${full&&!on?'已滿':on?roleOf(s.date):'尚餘 '+s.hotelRemaining}</span></button>`;
-  }).join('')+'</div><div style="margin-top:6px">請揀一日試堂（$499）。</div>';
+  }).join('')+'</div><div style="margin-top:6px">請選擇一日試堂（$499）。</div>';
 }
 function acToggle(date){ _acSel=_acSel.includes(date)?[]:[date]; acRender(); calcForm(); }   // 只揀一日
 async function acLoad(){

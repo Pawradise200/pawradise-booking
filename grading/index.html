@@ -810,7 +810,7 @@ function retryOrFail(p, tries){
 function startProcessing(){
   var btn = document.getElementById('submitBtn');
   btn.disabled = true; btn.textContent = '提交中…';
-  setProcText('報名處理中，請稍候⋯⋯（約需 5–15 秒）<br>請唔好重複撳，亦唔好關閉此頁');
+  setProcText('報名處理中，請稍候⋯⋯（約需 5–15 秒）<br>請勿重複點擊，亦請勿關閉此頁');
   document.getElementById('procBox').style.display = 'flex';
 }
 

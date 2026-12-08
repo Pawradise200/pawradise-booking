@@ -36,7 +36,7 @@
       anchorEl.insertAdjacentElement('afterend', box);
       var finished = false;
       function done(v) { if (finished) return; finished = true; box.remove(); resolve(v); }
-      var skipBtn = '<button type="button" class="pw-otp-skip">我係新客／收唔到電郵，直接填寫表格</button>';
+      var skipBtn = '<button type="button" class="pw-otp-skip">新客戶或未能收到電郵？請直接填寫表格</button>';
 
       box.innerHTML = '正在發送驗證碼…';
       var r;
@@ -113,10 +113,10 @@
       mask.innerHTML =
         '<div class="pw-ev-card" role="dialog" aria-modal="true">' +
         '<h3>🔒 驗證電郵</h3>' +
-        '<div class="pw-ev-msg">正在發送驗證碼到 <span class="pw-ev-email">' + esc(email) + '</span>…</div>' +
+        '<div class="pw-ev-msg">正在發送驗證碼至 <span class="pw-ev-email">' + esc(email) + '</span>…</div>' +
         '<input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 位驗證碼" />' +
         '<div class="pw-ev-err"></div>' +
-        '<button type="button" class="pw-ev-resend">收唔到？重新發送</button>' +
+        '<button type="button" class="pw-ev-resend">未收到驗證碼？重新發送</button>' +
         '<div class="pw-ev-btns"><button type="button" class="pw-ev-cancel">取消</button><button type="button" class="pw-ev-ok">確認提交</button></div>' +
         '</div>';
       document.body.appendChild(mask);
@@ -128,7 +128,7 @@
         showErr('');
         try {
           var r = await post(apiUrl, { action: 'request_email_code', email: email });
-          if (r && r.success) msg.innerHTML = '為保障你同毛孩嘅資料，我哋已將 6 位驗證碼寄到 <span class="pw-ev-email">' + esc(email) + '</span>，請喺 10 分鐘內輸入。如果電郵填錯，請撳「取消」改好再提交。';
+          if (r && r.success) msg.innerHTML = '為保障您及毛孩的資料，我們已將 6 位數字驗證碼發送至 <span class="pw-ev-email">' + esc(email) + '</span>，請於 10 分鐘內輸入。如電郵地址有誤，請按「取消」修改後再提交。';
           else showErr((r && r.error) || '發送失敗，請稍後再試。');
         } catch (e) { showErr('發送失敗，請稍後再試。'); }
       }
@@ -163,12 +163,12 @@
     try { r = await post(apiUrl, Object.assign({ action: 'check_submit_auth' }, base)); }
     catch (e) { return { ok: false, error: '網絡錯誤，請稍後再試。' }; }
     if (r && r.ok) return { ok: true, extra: { session: base.session, t: base.t } };
-    if (!r || !r.needEmailVerify) return { ok: false, error: (r && r.error) || '未能提交，請 WhatsApp 9459 6420 聯絡我們。' };
+    if (!r || !r.needEmailVerify) return { ok: false, error: (r && r.error) || '未能提交，請透過 WhatsApp 9459 6420 聯絡我們。' };
     var tok = await emailModal(apiUrl, base.email);
     if (!tok) return { ok: false, cancelled: true };
     try { r = await post(apiUrl, Object.assign({ action: 'check_submit_auth', emailToken: tok }, base)); }
     catch (e) { return { ok: false, error: '網絡錯誤，請稍後再試。' }; }
     if (r && r.ok) return { ok: true, extra: { session: base.session, t: base.t, emailToken: tok } };
-    return { ok: false, error: (r && r.error) || '未能提交，請 WhatsApp 9459 6420 聯絡我們。' };
+    return { ok: false, error: (r && r.error) || '未能提交，請透過 WhatsApp 9459 6420 聯絡我們。' };
   };
 })();

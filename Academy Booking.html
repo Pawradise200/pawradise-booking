@@ -472,7 +472,7 @@
   <div class="notice">
     <div class="notice-title"><svg class="ico"><use href="#ico-clipboard"/></svg>報名前請細閱以下注意事項</div>
     <div class="notice-item"><span class="ndot">·</span><span><b>課堂名額：</b>S1 課堂每堂上限 <b>20 位</b>毛孩；S2 課堂每堂上限 <b>6 組</b>。名額以確認先後為準，額滿即止。</span></div>
-    <div class="notice-item"><span class="ndot">·</span><span><b>取消及改期：</b>如需取消或更改課堂，可隨時於本頁登入<b>自行取消預約</b>，堂數即時發還，再自行揀選其他日子上課。</span></div>
+    <div class="notice-item"><span class="ndot">·</span><span><b>取消及改期：</b>如需取消或更改課堂，可隨時於本頁登入<b>自行取消預約</b>，堂數即時發還，再自行選擇其他日子上課。</span></div>
     <div class="notice-item"><span class="ndot">·</span><span><b>疫苗要求：</b>所有狗狗須持有效疫苗記錄及<b>狗牌</b>方可參加課堂。</span></div>
   </div>
 
@@ -484,7 +484,7 @@
       <button type="button" class="btn-search" id="btnSearch" onclick="doLookup()"><svg class="ico ico-sm"><use href="#ico-search"/></svg>搜尋</button>
     </div>
     <div class="demo-hint" id="demoHint">
-      <span class="demo-hint-lbl"><svg class="ico ico-sm" style="width:14px;height:14px;"><use href="#ico-search"/></svg>示範號碼 · 撳一下試各級</span>
+      <span class="demo-hint-lbl"><svg class="ico ico-sm" style="width:14px;height:14px;"><use href="#ico-search"/></svg>示範號碼 · 按此試用各級別</span>
       <button type="button" class="demo-chip" onclick="demoLoad('92345670')"><b>C</b>反應型</button>
       <button type="button" class="demo-chip" onclick="demoLoad('92345672')"><b>B</b>膽小型</button>
       <button type="button" class="demo-chip" onclick="demoLoad('92345674')"><b>B+</b>適應期</button>
@@ -681,7 +681,7 @@
               <option value="340">粉嶺 / 上水</option><option value="260">馬料水 / 烏溪沙 / 西沙</option>
             </optgroup>
           </select>
-          <div class="err-msg" id="e-district">請選擇地區（否則車費計算唔到，報名會卡喺待審批）</div>
+          <div class="err-msg" id="e-district">請選擇地區（否則未能計算車費，報名將停留於待審批狀態）</div>
         </div>
         <div class="field">
           <label>地址 <span class="req">*</span></label>
@@ -691,7 +691,7 @@
         <div class="field" id="trLessonsField" style="display:none">
           <label>需要接送的課堂 <span class="req">*</span></label>
           <div id="trLessonList"></div>
-          <div class="hint">只有部分日子需要接送？剔走唔需要嗰啲，車費會按堂數自動計算。</div>
+          <div class="hint">只有部分日子需要接送？請取消勾選不需要的日子，車費會按堂數自動計算。</div>
         </div>
         <div class="tr-price-box" id="trPriceBox">
           <div class="tr-price-top">
@@ -809,7 +809,7 @@
         <p>（2026 年 9 月版）</p>
       </div>
       <label class="tc-agree" for="tcAgree"><input type="checkbox" id="tcAgree"><span>本人已閱讀並同意上述《學院課程條款及細則》</span></label>
-      <div class="err-msg" id="e-tc">請細閱條款並剔選同意</div>
+      <div class="err-msg" id="e-tc">請細閱條款並勾選同意</div>
     </div>
 
     <div class="submit-area">
@@ -1123,7 +1123,7 @@ function drawBkCal(){
   }
   h += '</div><div class="bk-cal-leg">' + types.map(t => `<span><i style="--c:${BK_KIND[t].c}"></i>${BK_KIND[t].name}</span>`).join('') +
     (Object.values(BKCAL.byDate).some(e => e.items.some(x => x.ev)) ? '<span><i style="--c:var(--pw-navy);border-radius:50%"></i>活動</span>' : '') +
-    '</div><div class="bk-cal-tip">按日期可跳至下方課堂，於清單中剔選報名。</div>';
+    '</div><div class="bk-cal-tip">按日期可跳至下方課堂，於清單中勾選報名。</div>';
   box.innerHTML = h;
 }
 function bkCalPick(ds){
@@ -1578,20 +1578,20 @@ function clearLookup() {
 const LEVELS = { 1:'建立安全感', 2:'建立社交信心', 3:'穩定社交能力' };
 const LADDER = [
   { k:'C',  zh:'反應型', en:'Reactive',  img:'assets/dino-c.png',     level:1, g:'#4A7BAF',
-    desc:'%DOG% 見到其他狗狗時反應比較大。我哋會由「安全感」同「冷靜距離」開始，一步一步嚟，唔急。',
-    next:['學會喺狗群中保持冷靜觀察','建立安全距離','慢慢減少過度反應'] },
+    desc:'%DOG% 見到其他狗狗時反應較大。我們會由「安全感」及「冷靜距離」開始，循序漸進，不急於求成。',
+    next:['學會在狗群中保持冷靜觀察','建立安全距離','逐步減少過度反應'] },
   { k:'B',  zh:'膽小型', en:'Shy',       img:'assets/dino-b.png',     level:1, g:'#3B82F6',
-    desc:'%DOG% 比較慎重、容易退縮。畀少少時間同空間，佢會慢慢習慣其他狗狗嘅存在。',
-    next:['習慣其他狗狗嘅存在','建立安全感','準備慢慢接近其他狗'] },
+    desc:'%DOG% 性格較謹慎，容易退縮。只要給予適當的時間和空間，牠會逐漸習慣其他狗狗的存在。',
+    next:['習慣其他狗狗的存在','建立安全感','準備逐步接近其他狗狗'] },
   { k:'B+', zh:'適應期', en:'Adjusting', img:'assets/dino-bplus.png', level:2, g:'#0E7490',
-    desc:'%DOG% 已經肯接近其他狗狗，社交信心正在建立緊！偶爾仲會緊張，多啲自然互動就會更穩定。',
-    next:['練習自然互動','接觸唔同性格嘅狗','學習基本社交禮貌'] },
+    desc:'%DOG% 已願意接近其他狗狗，社交信心正逐步建立！偶爾仍會緊張，多進行自然互動便會更穩定。',
+    next:['練習自然互動','接觸不同性格的狗狗','學習基本社交禮儀'] },
   { k:'A',  zh:'社交型', en:'Social',    img:'assets/dino-a.png',     level:3, g:'#15803D',
-    desc:'%DOG% 已經係社交型狗狗，可以友善咁同其他狗狗互動，情緒大致穩定。再鞏固一下就升上 A+！',
-    next:['穩定咁同唔同狗狗互動','喺唔同環境都保持冷靜','成為成熟社交犬'] },
+    desc:'%DOG% 已是社交型狗狗，能友善地與其他狗狗互動，情緒大致穩定。再加鞏固便可晉升 A+！',
+    next:['穩定地與不同狗狗互動','在不同環境中保持冷靜','成為成熟社交犬'] },
   { k:'A+', zh:'穩定犬', en:'Stable',    img:'assets/dino-aplus.png', level:3, g:'#E08850', role:true,
-    desc:'太叻喇！%DOG% 已經係 A+ 穩定犬，情緒非常穩定，可以同唔同狗狗和平相處，仲可以做其他同學嘅社交榜樣。',
-    next:['歡迎成為「社交榜樣」','陪伴新同學一齊學習社交','保持穩定，繼續享受玩樂'] },
+    desc:'表現出色！%DOG% 已是 A+ 穩定犬，情緒非常穩定，能與不同狗狗和平相處，更可成為其他同學的社交榜樣。',
+    next:['歡迎成為「社交榜樣」','陪伴新同學一同學習社交','保持穩定，繼續享受玩樂'] },
 ];
 const GR_STAR = '<svg class="gr-star" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 18.6 5.9 21.4l1.4-6.8L2.2 9.9l6.9-.8z"/></svg>';
 function gradeIndex(k){ return LADDER.findIndex(x => x.k === k); }
@@ -1615,8 +1615,8 @@ const idx = gradeIndex(d.grade || d.behaviorLevel || d.behavioralLevel);
 function distText(idx){
   if (idx >= 4) return null;
   const toAp = 4 - idx, toA = 3 - idx;
-  if (idx >= 3) return `仲差 <b>${toAp}</b> 級就登上 <b>A+ 穩定犬</b>`;
-  return `距離 <b>A 社交型</b> 仲差 <b>${toA}</b> 級，<b>A+ 穩定犬</b> 仲差 <b>${toAp}</b> 級`;
+  if (idx >= 3) return `尚差 <b>${toAp}</b> 級便晉升為 <b>A+ 穩定犬</b>`;
+  return `距離 <b>A 社交型</b> 尚差 <b>${toA}</b> 級，距離 <b>A+ 穩定犬</b> 尚差 <b>${toAp}</b> 級`;
 }
 function attendBlock(used, total){
   if (!total) return '';
@@ -1648,7 +1648,7 @@ function nextBlock(cur, idx, dog){
 function gradeHorizontal(cur, idx, dog, used, total){
   const nodes = LADDER.map((gx, i) => {
     const cls = i < idx ? 'done' : i === idx ? 'current' : (gx.k === 'A' || gx.k === 'A+') ? 'goal' : 'future';
-    const pin = i === idx ? `<div class="gr-pin">你而家喺呢度</div>` : '';
+    const pin = i === idx ? `<div class="gr-pin">目前位置</div>` : '';
     return `<div class="gr-node ${cls}">${pin}
       <div class="gr-thumb-box"><div class="gr-thumb"><img src="${gx.img}" alt="${gx.k}"></div></div>
       <div class="gr-glyph">${gx.k}</div><div class="gr-lbl">${gx.zh}</div></div>`;
@@ -1666,7 +1666,7 @@ function gradeVertical(cur, idx, dog, used, total){
   const rungs = LADDER.slice().reverse().map(gx => {
     const i = gradeIndex(gx.k);
     const cls = i < idx ? 'done' : i === idx ? 'current' : 'goal';
-    const here = i === idx ? `<span class="rung-here">你而家喺呢度</span>` : '';
+    const here = i === idx ? `<span class="rung-here">目前位置</span>` : '';
     const gt = gx.k === 'A+' && i !== idx ? `<span class="rung-goal">${GR_STAR}目標</span>` : '';
     return `<div class="gr-rung ${cls}">
       <div class="rung-mark"><img src="${gx.img}" alt="${gx.k}"></div>
@@ -2229,7 +2229,7 @@ function showClassesFullError(labels) {
   const el = document.getElementById('e-classes');
   el.textContent = '以下課堂已滿額，已從你的選擇中移除：'
     + (labels && labels.length ? labels.join('、') : '')
-    + '。其餘已選課堂不受影響，可另揀日子後再按提交。';
+    + '。其餘已選課堂不受影響，可另選日子後再按提交。';
   el.classList.add('show');
   document.getElementById('classList').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
