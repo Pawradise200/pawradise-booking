@@ -899,7 +899,15 @@ async function submitForm() {
 
   const btn=document.getElementById('submitBtn');
   const res=document.getElementById('submitResult');
-  btn.disabled=true; btn.textContent='提交中…';
+  btn.disabled=true; btn.textContent='驗證中…';
+  // [2026-12-08] 保安：提交前驗證電郵（新客一定要；已用快速查詢驗證嘅舊客唔使）
+  const auth=await pwEnsureSubmitAuth(APPS_SCRIPT_URL,{phone:document.getElementById('f-phone').value,email:document.getElementById('f-email').value});
+  if(!auth.ok){
+    btn.disabled=false; btn.innerHTML='<svg class="ico ico-sm"><use href="#ico-paw"/></svg>提交預約申請';
+    if(auth.error) alert(auth.error);
+    return;
+  }
+  btn.textContent='提交中…';
   // [2026-11-24] 寄宿上學院：先逐日留位（學位以實際留到為準），再按結果調整金額
   const ref='PH-'+Date.now().toString(36).toUpperCase().slice(-6);
   let acOk=[], acFail=[];
@@ -952,14 +960,24 @@ async function submitForm() {
     eaContact: eaChoice === '由緊急聯絡人決定' ? eaContact : '',
     eaContactPhone: eaChoice === '由緊急聯絡人決定' ? eaContactPhone : '',
     eaHkid4: eaChoice ? eaHkid4 : '',
+    ...auth.extra,   // [2026-12-08] 保安：session／emailToken
   };
 
   try {
-    await fetch(APPS_SCRIPT_URL, {
+    // [2026-12-08] 保安：由 no-cors 盲發改為讀返後端結果（驗證唔過要話畀家長知）
+    const sres = await fetch(APPS_SCRIPT_URL, {
       method: 'POST',
-      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload),
     });
+    let sout = null;
+    try { sout = JSON.parse(await sres.text()); } catch (pe) { sout = null; }
+    if (sout && sout.success === false) {
+      res.className='submit-result error';
+      res.textContent='提交未成功：'+(sout.error||'請稍後再試或 WhatsApp 聯絡我們。');
+      btn.disabled=false; btn.innerHTML='<svg class="ico ico-sm"><use href="#ico-paw"/></svg>提交預約申請';
+      return;
+    }
 
     res.className='submit-result success';
     res.textContent='預約申請已成功提交！請參閱下方提示，前台同事將於 24 小時內透過 WhatsApp 及電郵確認。'+

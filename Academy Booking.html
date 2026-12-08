@@ -1456,10 +1456,18 @@ async function submitEnrollment() {
   }
   const btn = document.getElementById('submitBtn');
   btn.disabled = true;
+  // [2026-12-08] 保安：提交前驗證電郵
+  const auth = await pwEnsureSubmitAuth(APPS_SCRIPT_URL, {
+    phone: document.getElementById('whatsapp').value.trim() || document.getElementById('lookupPhone').value.trim(),
+    email: document.getElementById('email').value.trim(),
+    t: (typeof _studentToken !== 'undefined' && _studentToken) || '',
+  });
+  if (!auth.ok) { btn.disabled = false; if (auth.error) alert(auth.error); return; }
   btn.classList.add('loading');
   const waitEl = document.getElementById('submitWait');
   waitEl.classList.add('show');
   const payload = {
+    ...auth.extra,   // [2026-12-08] 保安：session／t／emailToken
     action:         'submit_enrollment',
     timestamp:      new Date().toISOString(),
     whatsapp:       document.getElementById('whatsapp').value.trim() || document.getElementById('lookupPhone').value.trim(),
@@ -2243,12 +2251,20 @@ document.getElementById('mainForm').addEventListener('submit', async e => {
   }
   const btn = document.getElementById('submitBtn');
   btn.disabled = true;
+  // [2026-12-08] 保安：提交前驗證電郵（新學員一定要；已驗證嘅舊生唔使）
+  const auth = await pwEnsureSubmitAuth(APPS_SCRIPT_URL, {
+    phone: document.getElementById('whatsapp').value.trim(),
+    email: document.getElementById('email').value.trim(),
+    t: (typeof _studentToken !== 'undefined' && _studentToken) || '',
+  });
+  if (!auth.ok) { btn.disabled = false; if (auth.error) alert(auth.error); return; }
   btn.classList.add('loading');
   // [2026-09-10] 提交等待畫面：即刻話畀家長知收到咗，處理期間封住成頁防重複提交
   const waitEl = document.getElementById('submitWait');
   waitEl.classList.add('show');
 
   const payload = {
+    ...auth.extra,   // [2026-12-08] 保安：session／t／emailToken
     action:       'submit_academy',
     timestamp:    new Date().toISOString(),
     customerType: lookupActive ? (window.HAS_ACADEMY ? '舊生' : '酒店舊客・學院新生') : '新學員',
