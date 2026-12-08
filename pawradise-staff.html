@@ -115,6 +115,10 @@ input[readonly]{background:#f5f5f0;color:#555;}
       <div class="pin-dot" id="d1"></div>
       <div class="pin-dot" id="d2"></div>
       <div class="pin-dot" id="d3"></div>
+      <div class="pin-dot" id="d4"></div>
+      <div class="pin-dot" id="d5"></div>
+      <div class="pin-dot" id="d6"></div>
+      <div class="pin-dot" id="d7"></div>
     </div>
     <div class="pin-pad">
       <button class="pin-key" onclick="pinKey('1')">1</button>
@@ -412,8 +416,11 @@ input[readonly]{background:#f5f5f0;color:#555;}
 </div><!-- /main-screen -->
 
 <script>
-// ★ 請在此更改 PIN 碼（預設：1234）★
-const CORRECT_PIN = '1234';
+// [2026-12-08 保安加強] PIN 唔再寫喺網頁（公開網站任何人都睇到），改為由後台核對：
+// 8 位 PIN ＝ Apps Script「Pawradise CRM」專案 → 專案設定 → 指令碼屬性「STAFF_LOOKUP_KEY」。
+// PIN 只留喺記憶體，關咗分頁就要重新輸入。
+const PIN_LEN = 8;
+let STAFF_KEY = '';
 
 // Apps Script URL（與客戶表單共用）
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz3M2vUVloPLx4Z3Kx0z6pJ7ccR507PRZwe-yiEmHtp-URgPWHSlk6mfBDrqsHp7pisEg/exec';
@@ -439,21 +446,29 @@ function getSizeChipClass(k){ return{small:'chip-s',medium:'chip-m',large:'chip-
 
 // ── PIN ──────────────────────────────────────────────────────────
 function pinKey(n) {
-  if (!n || pinEntry.length >= 4) return;
+  if (!n || pinEntry.length >= PIN_LEN) return;
   pinEntry += n;
   updatePinDots();
-  if (pinEntry.length === 4) {
-    setTimeout(() => {
-      if (pinEntry === CORRECT_PIN) {
-        document.getElementById('pinScreen').classList.add('hidden');
-        document.getElementById('mainScreen').classList.add('show');
-      } else {
-        document.getElementById('pinError').textContent = 'PIN 碼錯誤，請重試';
-        pinEntry = '';
-        updatePinDots();
-      }
-    }, 150);
+  if (pinEntry.length === PIN_LEN) checkPin(pinEntry);
+}
+async function checkPin(pin) {
+  document.getElementById('pinError').textContent = '核對中…';
+  let ok = false;
+  try {
+    const res  = await fetch(`${APPS_SCRIPT_URL}?action=lookup&phone=00000000&key=${encodeURIComponent(pin)}`);
+    const json = await res.json();
+    ok = !json.unauthorized;
+  } catch (e) {}
+  if (ok) {
+    STAFF_KEY = pin;
+    document.getElementById('pinError').textContent = '';
+    document.getElementById('pinScreen').classList.add('hidden');
+    document.getElementById('mainScreen').classList.add('show');
+  } else {
+    document.getElementById('pinError').textContent = 'PIN 碼錯誤（或錯太多次已暫時鎖定），請重試';
   }
+  pinEntry = '';
+  updatePinDots();
 }
 function pinDel() {
   pinEntry = pinEntry.slice(0, -1);
@@ -461,11 +476,12 @@ function pinDel() {
   updatePinDots();
 }
 function updatePinDots() {
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < PIN_LEN; i++) {
     document.getElementById('d' + i).classList.toggle('filled', i < pinEntry.length);
   }
 }
 function logout() {
+  STAFF_KEY = '';
   pinEntry = '';
   updatePinDots();
   document.getElementById('pinError').textContent = '';
@@ -486,8 +502,9 @@ async function intLookup() {
   const phone = document.getElementById('int-phone').value.trim();
   if (!/^\d{8}$/.test(phone)) return;
   try {
-    const res  = await fetch(`${APPS_SCRIPT_URL}?action=lookup&phone=${phone}`);
+    const res  = await fetch(`${APPS_SCRIPT_URL}?action=lookup&phone=${phone}&key=${encodeURIComponent(STAFF_KEY)}`);
     const json = await res.json();
+    if (json.unauthorized) { logout(); return; }
     if (json.found && json.data) {
       const d = json.data;
       document.getElementById('int-found-name').textContent = d.ownerName + ' / ' + d.dogName;

@@ -462,6 +462,7 @@
   </div>
 </div>
 
+<script src="assets/secure-lookup.js"></script>
 <script>
 // ══ CONFIG ═══════════════════════════════════════════════════════
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz3M2vUVloPLx4Z3Kx0z6pJ7ccR507PRZwe-yiEmHtp-URgPWHSlk6mfBDrqsHp7pisEg/exec';
@@ -512,8 +513,9 @@ async function doLookup() {
   resultEl.className = 'lookup-result loading';
   resultEl.innerHTML = '<svg class="ico"><use href="#ico-search"/></svg>搜尋中…';
   try {
-    const res  = await fetch(`${APPS_SCRIPT_URL}?action=lookup&phone=${phone}`);
-    const json = await res.json();
+    // [2026-12-08] 保安：要先輸入寄去登記電郵嘅驗證碼（見 assets/secure-lookup.js）
+    const json = await pwSecureLookup(APPS_SCRIPT_URL, phone, document.getElementById('lookupPhone').closest('.lookup-row'),
+      { onWaiting: () => { resultEl.className = 'lookup-result'; resultEl.innerHTML = ''; } });
     if (json.found && json.dogs && json.dogs.length > 0) {
       _allDogs = json.dogs;
       _pkgPool = json.pkgPool || null;   // 舊 deployment 未有此欄 → null，跌返舊行為

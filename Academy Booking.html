@@ -842,6 +842,7 @@
 <div class="brand-foot" style="text-align:center;margin:28px 0 12px;"><img src="assets/pawradise-wordmark.svg" alt="Pawradise · Calm · Respect · Together" style="width:170px;height:auto;"></div>
 </div>
 
+<script src="assets/secure-lookup.js"></script>
 <script>
 // ══ CONFIG ═══════════════════════════════════════════════════════
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz3M2vUVloPLx4Z3Kx0z6pJ7ccR507PRZwe-yiEmHtp-URgPWHSlk6mfBDrqsHp7pisEg/exec';
@@ -1256,8 +1257,9 @@ async function doLookup() {
   // 正式模式：顯示 loading，查詢後台
   setLookupLoading(true);
   try {
-    const res  = await fetch(`${APPS_SCRIPT_URL}?action=lookup&phone=${phone}`);
-    const json = await res.json();
+    // [2026-12-08] 保安：要先輸入寄去登記電郵嘅驗證碼（見 assets/secure-lookup.js）
+    const json = await pwSecureLookup(APPS_SCRIPT_URL, phone, document.getElementById('lookupPhone').closest('.lookup-row'),
+      { onWaiting: () => setLookupLoading(false) });
     window._acVoucher = (json && json.voucher) || null;   // [2026-11-06] 現金券
     window._acReserve = (json && json.reserve) || null;   // [2026-11-06] 保留金額
     if (json.found && (json.data || (Array.isArray(json.dogs) && json.dogs.length))) {
@@ -2038,19 +2040,28 @@ async function onCancelBooking(btnEl, bookingId, dateStr, title) {
   btnEl.disabled = true;
   btnEl.textContent = '處理中…';
   try {
-    await fetch(APPS_SCRIPT_URL, {
+    // [2026-12-08] 保安：後台要驗證身份（驗證碼 session 或專屬連結 t）先准取消，所以要讀返結果
+    const res = await fetch(APPS_SCRIPT_URL, {
       method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-  action: 'cancel_booking',
-  bookingId,
-  date: dateStr,
-  title,
-  phone: document.getElementById('whatsapp').value.trim() || document.getElementById('lookupPhone').value.trim(),
-  dogName: document.getElementById('dogName').value.trim(),
-}),
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'cancel_booking',
+        bookingId,
+        date: dateStr,
+        title,
+        phone: document.getElementById('whatsapp').value.trim() || document.getElementById('lookupPhone').value.trim(),
+        dogName: document.getElementById('dogName').value.trim(),
+        session: window.pwLookupSession || '',
+        t: (typeof _studentToken !== 'undefined' && _studentToken) || '',
+      }),
     });
+    const out = JSON.parse(await res.text());
+    if (!out || out.success === false) {
+      btnEl.disabled = false;
+      btnEl.textContent = '取消預約';
+      alert((out && out.error) || '取消失敗，請透過 WhatsApp 9459 6420 聯絡學院處理。');
+      return;
+    }
     // 更新 UI：將此行標記為已取消
     const row = btnEl.closest('.booked-row');
     if (row) {
