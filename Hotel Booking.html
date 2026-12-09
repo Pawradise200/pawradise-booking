@@ -467,6 +467,48 @@
 // ══ CONFIG ═══════════════════════════════════════════════════════
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz3M2vUVloPLx4Z3Kx0z6pJ7ccR507PRZwe-yiEmHtp-URgPWHSlk6mfBDrqsHp7pisEg/exec';
 
+// ══ [2026-12-09] 店長代客預約模式 ══════════════════════════════════
+// 員工後台「代客預約」開呢頁時帶 ?st=…（30 分鐘有效，由 crm-backend 發）。
+// 代客模式：入電話直接帶出資料（唔使家長驗證碼）；提交時後端核對 st，並記低代預約店長。
+// st 一讀入就由網址移走（只存喺呢個分頁嘅 sessionStorage），避免截圖／轉發時連埋。
+let STAFF_ST = '';
+let STAFF_NAME = '';
+(function initStaffMode(){
+  let st = '';
+  try {
+    const u = new URL(location.href);
+    st = (u.searchParams.get('st') || '').trim().toLowerCase();
+    if (st) { u.searchParams.delete('st'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
+    if (st) sessionStorage.setItem('pwStaffSt', st); else st = sessionStorage.getItem('pwStaffSt') || '';
+  } catch (e) {}
+  if (!/^[a-f0-9]{64}$/.test(st)) return;
+  STAFF_ST = st;
+  const bar = document.createElement('div');
+  bar.id = 'staffModeBar';
+  bar.style.cssText = 'position:sticky;top:0;z-index:9999;padding:10px 14px;background:#2C4A6E;color:#fff;font-size:13px;font-weight:700;line-height:1.5;text-align:center';
+  bar.textContent = '🧑‍💼 店長代客預約模式：檢查中…';
+  document.body.insertAdjacentElement('afterbegin', bar);
+  fetch(APPS_SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: 'staff_check', st: st }) })
+    .then(r => r.text()).then(x => JSON.parse(x)).then(r => {
+      if (r && r.success) {
+        STAFF_NAME = r.staff || '';
+        bar.textContent = '🧑‍💼 店長代客預約模式（' + STAFF_NAME + '）：入電話即可帶出客人資料。請保留客戶記錄上的電郵；條款及緊急授權書須先向家長讀出並取得同意。';
+      } else staffExpired_(r && r.error);
+    }).catch(() => { bar.textContent = '🧑‍💼 店長代客預約模式：未能核對連結，請檢查網絡。'; });
+})();
+function staffExpired_(msg){
+  STAFF_ST = '';
+  try { sessionStorage.removeItem('pwStaffSt'); } catch (e) {}
+  const bar = document.getElementById('staffModeBar');
+  if (bar) { bar.style.background = '#B4432F'; bar.textContent = '⚠️ ' + (msg || '代客預約連結已過期，請回員工後台重新開啟。'); }
+}
+async function staffPost_(payload){
+  const r = await fetch(APPS_SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ st: STAFF_ST }, payload)) });
+  return JSON.parse(await r.text());
+}
+
 const PRICING = {
   small:  { overnight:450, daycare:350 },
   medium: { overnight:520, daycare:420 },
@@ -514,8 +556,16 @@ async function doLookup() {
   resultEl.innerHTML = '<svg class="ico"><use href="#ico-search"/></svg>搜尋中…';
   try {
     // [2026-12-08] 保安：要先輸入寄去登記電郵嘅驗證碼（見 assets/secure-lookup.js）
-    const json = await pwSecureLookup(APPS_SCRIPT_URL, phone, document.getElementById('lookupPhone').closest('.lookup-row'),
-      { onWaiting: () => { resultEl.className = 'lookup-result'; resultEl.innerHTML = ''; } });
+    let json;
+    if (STAFF_ST) {
+      // [2026-12-09] 店長代客預約：後端核對 st，唔使家長驗證碼
+      json = await staffPost_({ action: 'staff_lookup', phone: phone });
+      if (json && json.expired) { staffExpired_(json.error); }
+      if (!json || json.success === false) throw new Error((json && json.error) || '查詢失敗');
+    } else {
+      json = await pwSecureLookup(APPS_SCRIPT_URL, phone, document.getElementById('lookupPhone').closest('.lookup-row'),
+        { onWaiting: () => { resultEl.className = 'lookup-result'; resultEl.innerHTML = ''; } });
+    }
     if (json.found && json.dogs && json.dogs.length > 0) {
       _allDogs = json.dogs;
       _pkgPool = json.pkgPool || null;   // 舊 deployment 未有此欄 → null，跌返舊行為
@@ -901,7 +951,17 @@ async function submitForm() {
   const res=document.getElementById('submitResult');
   btn.disabled=true; btn.textContent='驗證中…';
   // [2026-12-08] 保安：提交前驗證電郵（新客一定要；已用快速查詢驗證嘅舊客唔使）
-  const auth=await pwEnsureSubmitAuth(APPS_SCRIPT_URL,{phone:document.getElementById('f-phone').value,email:document.getElementById('f-email').value});
+  let auth;
+  if(STAFF_ST){
+    // [2026-12-09] 店長代客預約：後端核對 st；電郵須同客戶記錄一樣（改電郵交管理層）
+    try{
+      const a=await staffPost_({action:'check_submit_auth',phone:document.getElementById('f-phone').value,email:document.getElementById('f-email').value});
+      if(a&&a.staffExpired) staffExpired_(a.error);
+      auth=(a&&a.ok)?{ok:true,extra:{st:STAFF_ST}}:{ok:false,error:(a&&a.error)||'未能提交'};
+    }catch(e){ auth={ok:false,error:'網絡錯誤，請稍後再試。'}; }
+  } else {
+    auth=await pwEnsureSubmitAuth(APPS_SCRIPT_URL,{phone:document.getElementById('f-phone').value,email:document.getElementById('f-email').value});
+  }
   if(!auth.ok){
     btn.disabled=false; btn.innerHTML='<svg class="ico ico-sm"><use href="#ico-paw"/></svg>提交預約申請';
     if(auth.error) alert(auth.error);
