@@ -458,7 +458,7 @@ const ABILITY_BADGES = [
 const EVENT_BADGES = [
   { zh:'狗狗呈分試 2026', en:'Grading Day 2026', date:'10月24日',   c:'var(--pw-gold)',       img:'../assets/ev-grading-day-2026.png',      k:'grading',   day:'2026-10-24' },
   { zh:'Halloween Pawty', en:'',                 date:'10月31日',   c:'var(--pw-terracotta)', img:'../assets/ev-halloween-pawty-2026.png', k:'halloween', day:'2026-10-31' },
-  { zh:"X'mas Pawty",     en:'',                 date:'12月20–21日', c:'var(--pw-sage)' },
+  { zh:"X'mas Pawty",     en:'',                 date:'12月18・20・21日', c:'var(--pw-sage)', img:'../assets/ev-xmas-pawty-2026.png', k:'xmas', day:'2026-12-21', days:['2026-12-18','2026-12-20','2026-12-21'] },
 ];
 const LOCK_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 
@@ -497,7 +497,9 @@ function clsRow(c, past){
 
 // [2026-10-02 Erica] 活動限定勳章解鎖（活動翌日起，當日仍上鎖）：呈分試＝報名狀態「已確認」；
 //   Halloween Pawty＝報咗 10/31 課堂（未取消；過咗當日要標「已出席」先會由後台回傳）
+//   [2026-12-09 Erica] X'mas Pawty＝報咗 12/18、12/20 或 12/21 任何一日嘅聖誕派對課堂（未取消），嗰日過咗翌日起解鎖
 function eventEarned(b, d, cls, today){
+  if (b.days) return cls.some(c => b.days.includes(c.classDate) && today > c.classDate && c.status !== 'cancelled');
   if (!b.day || today <= b.day) return false;
   if (b.k === 'grading')   return !!(d.grading && d.grading.status === '已確認');
   if (b.k === 'halloween') return cls.some(c => c.classDate === b.day && c.status !== 'cancelled');
