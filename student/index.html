@@ -357,9 +357,12 @@
     <div class="sec" id="secCape">
       <div class="sec-label">毛孩成長歷程</div>
       <p class="cape-note">所有勳章都可以由學校代為燙在校褸披肩上，陪伴的每一步都看得見。</p>
+      <!-- [2026-12-09 Erica] 能力勳章需要重整，暫時隱藏（JS 照舊運作，改返 display 即可恢復） -->
+      <div id="capeAbilityWrap" style="display:none">
       <div class="cape-h"><b>能力勳章</b><span id="capeAbilityCount"></span></div>
       <div class="cape-grid" id="capeAbility"></div>
       <p class="cape-note">在狗狗呈分試達到指定表現，即可解鎖並獲頒能力勳章。</p>
+      </div>
       <div class="cape-h"><b>活動限定勳章</b><span id="capeEventCount"></span></div>
       <div class="cape-grid" id="capeEvent"></div>
       <p class="cape-note">參加學校指定活動，即可獲得該活動的限定勳章。</p>
