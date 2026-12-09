@@ -163,6 +163,8 @@
 .trl-row{display:flex;align-items:center;gap:8px;background:var(--pw-cream,#F5F0E8);
   border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;}
 .trl-row input{width:16px;height:16px;accent-color:var(--pw-navy,#2C4A6E);}
+.trl-row.off{opacity:.55;cursor:not-allowed;}
+.trl-row .trl-why{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--pw-ink-mute);white-space:nowrap;}
 .cls-opt{position:relative;}
 .cls-opt input[type=checkbox]{position:absolute;opacity:0;pointer-events:none;}
 .cls-card{display:flex;align-items:center;gap:12px;padding:12px 14px;
@@ -691,7 +693,8 @@
         <div class="field" id="trLessonsField" style="display:none">
           <label>需要接送的課堂 <span class="req">*</span></label>
           <div id="trLessonList"></div>
-          <div class="hint">只有部分日子需要接送？請取消勾選不需要的日子，車費會按堂數自動計算。</div>
+          <div class="hint">只有部分日子需要接送？請取消勾選不需要的日子，車費會按堂數自動計算。當日不設接送、或接送路線不包括你所選地區的課堂，不能選擇接送。</div>
+          <div class="err-msg" id="e-trlessons">你所選的課堂當日都沒有前往你所選地區的接送路線，請改選其他日子，或選「自行到校」。</div>
         </div>
         <div class="tr-price-box" id="trPriceBox">
           <div class="tr-price-top">
@@ -1040,7 +1043,7 @@ async function buildClasses(allowedTypes, level) {
       tag = `<div class="cls-tag ${none ? 'muted' : rcls}"><svg class="ico"><use href="#ico-car"/></svg>${c.route}</div>`;
     }
     return `<div class="cls-opt${full ? ' full' : ''}">
-      <input type="checkbox" name="cls" id="${c.id}" value="${c.label}" data-type="${c.type}" data-id="${c.id}" data-time="${String(c.time || '').replace(/^週.\s*/, '').replace(/"/g, '')}"${full ? ' disabled' : ''}>
+      <input type="checkbox" name="cls" id="${c.id}" value="${c.label}" data-type="${c.type}" data-id="${c.id}" data-route="${String(c.route || '').replace(/"/g, '')}" data-time="${String(c.time || '').replace(/^週.\s*/, '').replace(/"/g, '')}"${full ? ' disabled' : ''}>
       <label class="cls-card" for="${c.id}">
         <div class="chkbox"><svg width="11" height="9" viewBox="0 0 10 8" fill="none">
           <path d="M1 3.5L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -2097,13 +2100,49 @@ function renderTrLessons() {
   if (val === '不需要' || !classes.length) { field.style.display = 'none'; list.innerHTML = ''; return; }
   // 保留現有勾選狀態（重繪唔會 reset）
   const prev = {};
-  list.querySelectorAll('input[name=trcls]').forEach(cb => { prev[cb.value] = cb.checked; });
+  list.querySelectorAll('input[name=trcls]:not(:disabled)').forEach(cb => { prev[cb.value] = cb.checked; });  // 停用咗嘅唔記，轉地區後預設再剔返
+  const zone = trDistrictZone_();
   list.innerHTML = classes.map(c => {
     const id = c.dataset.id || c.value;
+    const why = trBlockReason_(c.dataset.route, zone);
+    if (why) return `<label class="trl-row off"><input type="checkbox" name="trcls" value="${id}" disabled><span>${c.value}</span><span class="trl-why">${why}</span></label>`;
     const on = prev[id] != null ? prev[id] : true;
     return `<label class="trl-row"><input type="checkbox" name="trcls" value="${id}"${on ? ' checked' : ''} onchange="calcTransport()"><span>${c.value}</span></label>`;
   }).join('');
   field.style.display = '';
+}
+
+// [2026-12-09 老闆要求] 逐堂接送只可揀「當日有接送、而且路線包括家長所選地區」嘅課堂，
+//   避免家長撳錯冇接送嘅日子再付款。地區分 4 區：港島 / 九龍 / 新界東 / 新界西及北區。
+//   課堂路線（課堂名額 route 欄）：「香港島/港島…」「九龍 / 新界東…」「新界西 / 北區…」；
+//   舊名「九龍區接送」只包九龍，「新界區接送」包成個新界；「不設接送」或空白＝冇接送。
+const TR_NTW_ = ['葵涌','深井','欣澳','屯門','洪水橋','流浮山','元朗','天水圍','粉嶺'];
+function trDistrictZone_() {
+  const sel = document.getElementById('trDistrict');
+  const opt = sel && sel.selectedIndex > 0 ? sel.options[sel.selectedIndex] : null;
+  if (!opt || !opt.value) return '';
+  const grp = opt.parentNode && opt.parentNode.label || '';
+  if (grp.includes('香港島')) return 'HK';
+  if (grp.includes('九龍')) return 'KLN';
+  if (grp.includes('新界')) return TR_NTW_.some(k => opt.textContent.includes(k)) ? 'NTW' : 'NTE';
+  return '';
+}
+function trRouteZones_(route) {
+  const r = String(route || '');
+  if (!r || r.includes('不設')) return [];
+  const z = [];
+  if (r.includes('港島')) z.push('HK');
+  if (r.includes('九龍')) z.push('KLN');
+  if (r.includes('新界東')) z.push('NTE');
+  if (r.includes('新界西') || r.includes('北區')) z.push('NTW');
+  if (r.includes('新界') && !r.includes('新界東') && !r.includes('新界西')) z.push('NTE', 'NTW');
+  return z;
+}
+function trBlockReason_(route, zone) {
+  const z = trRouteZones_(route);
+  if (!z.length) return '當日不設接送';
+  if (zone && !z.includes(zone)) return '不包括你的地區';
+  return '';
 }
 
 function trSelectedIds() {
@@ -2210,8 +2249,13 @@ function validate() {
   const trVal = document.querySelector('input[name=transport]:checked')?.value || '不需要';
   if (trVal !== '不需要') {
     ok = vf('trDistrict', !document.getElementById('trDistrict').value, 'e-district') && ok;
+    // [2026-12-09] 揀咗接送、有揀堂，但冇一堂可以接送（不設接送／路線唔包呢個地區）→ 唔畀交表
+    const noTrLesson = !!document.getElementById('trDistrict').value
+      && document.querySelectorAll('input[name=cls]:checked').length > 0 && trSelectedIds().length === 0;
+    ok = vf('trLessonList', noTrLesson, 'e-trlessons') && ok;
   } else {
     vf('trDistrict', false, 'e-district');   // 冇揀接送就唔顯示呢個錯誤
+    vf('trLessonList', false, 'e-trlessons');
   }
   // [2026-09-10] 入學手續模式唔使揀堂
   if (!window.NEEDS_ENROLLMENT) {
