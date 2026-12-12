@@ -1757,7 +1757,8 @@ function renderPackages(d) {
 
    const s1T = Number(d.s1Total || 0), s1R = Number(d.s1Remaining || 0);
     const s2T = Number(d.s2Total || 0), s2R = Number(d.s2Remaining || 0);
-    // [2026-09-06] 轉介獎勵堂（後端 refreshReferrals_ 每晚重算；學期堂用完自動扣）
+    // [2026-09-06] 轉介獎勵堂（後端 refreshReferrals_ 每晚重算）
+    // [2026-12-12] 規則：學期堂用完自動扣；轉介堂比學期早到期就先用（先到期先用）
     const refT = Number(d.referralCount || 0), refU = Number(d.referralUsed || 0),
           refR = Number(d.referralRemaining || 0);
     const s1U = d.s1Attended != null ? Number(d.s1Attended) : Math.max(0, s1T - s1R);
@@ -1955,7 +1956,7 @@ function renderReferral(p) {
       <svg class="ico"><use href="#ico-paw"/></svg>
       <div class="pkg-head-txt">
         <div class="pkg-name">轉介獎勵堂<span class="pkg-tag">多謝介紹</span></div>
-        <div class="pkg-sub">已介紹 ${total} 位朋友 · 學期堂用完自動使用 · 每堂發放日起 3 個月有效</div>
+        <div class="pkg-sub">已介紹 ${total} 位朋友 · 系統自動使用，比學期堂早到期就先用 · 每堂發放日起 3 個月有效</div>
       </div>
       <div class="pkg-remain"><strong>${remain}</strong><span>堂尚餘</span></div>
     </div>

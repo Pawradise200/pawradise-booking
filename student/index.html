@@ -580,7 +580,7 @@ function renderReports(list){
 
 // [2026-09-29 老闆要求] 出席只顯示本學期：CRM 總堂數／已出席係累計（例：兩期 18 堂、已出席 13），
 //   按後端 fmtLessonSeq_ 同一把尺（S1 每期 9 堂、S2 每期 4 堂）拆返本期。
-//   唔夠一期嘅零頭（轉介獎勵堂等）併入最後一期。
+//   唔夠一期嘅零頭（招生日贈送堂等）併入最後一期；已用轉介獎勵堂喺 caller 先扣走。
 function termView(used, total, size){
   if (!(total > 0)) return { term: 1, used: used, total: total };
   const lastIdx = Math.max(1, Math.floor(total / size)) - 1;
@@ -787,7 +787,9 @@ function renderDog(idx, fallbackToken){
 
   let att = '';
   if (Number(d.s1Total) > 0) {
-    const t1 = termView(Number(d.s1Attended || 0), Number(d.s1Total), 9);
+    // [2026-12-12] 已用嘅轉介獎勵堂唔計入學期：先扣走，再按每期 9 堂拆（同後端 lessonLabelsFor_ 一致）
+    const refU = Math.max(0, Number(d.referralUsed || 0));
+    const t1 = termView(Math.max(0, Number(d.s1Attended || 0) - refU), Math.max(0, Number(d.s1Total) - refU), 9);
     att += attRow('狗狗幼稚園' + (t1.term > 1 ? '・第 ' + t1.term + ' 期' : ''), t1.used, t1.total);
     // [2026-10-01 Erica 批 Mock A] 學期制先出有效期（月費會員後端唔回 termExpiry）；例外延期已由後端換成延期日
     if (d.termExpiry && !String(d.monthlyQuota || '').trim())
