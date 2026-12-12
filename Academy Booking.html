@@ -736,19 +736,17 @@
     <div class="sec" id="sourceSec" style="display:none;">
       <div class="sec-label"><svg class="ico"><use href="#ico-info"/></svg>得知渠道</div>
       <div class="field">
-        <label>請問您從哪裡得知 Pawradise？ <span class="req">*</span></label>
+        <label>請問您最初從哪裡認識 Pawradise？ <span class="req">*</span></label>
         <select id="enrollSource" onchange="document.getElementById('sourceOtherField').style.display = this.value === '其他' ? 'block' : 'none';">
           <option value="">請選擇</option>
           <option>Instagram</option>
           <option>Facebook</option>
-          <option>小紅書</option>
-          <option>Google 搜尋或地圖</option>
-          <option>AI 搜尋（如 ChatGPT、Gemini）</option>
-          <option>朋友或家人介紹</option>
-          <option>曾使用 Pawradise 其他服務</option>
-          <option>狗狗呈分試或學校活動</option>
-          <option>品種群組或寵物社群</option>
-          <option>路過學校</option>
+          <option>小紅書／Threads</option>
+          <option>Google 搜尋／地圖</option>
+          <option>AI 搜尋（ChatGPT 等）</option>
+          <option>朋友介紹</option>
+          <option>街上見到（門面／傳單）</option>
+          <option>品種群組</option>
           <option>其他</option>
         </select>
         <div class="err-msg" id="e-source">請選擇得知渠道</div>
@@ -757,6 +755,18 @@
         <label>請註明 <span class="req">*</span></label>
         <input type="text" id="enrollSourceOther" maxlength="40" placeholder="請簡單註明">
         <div class="err-msg" id="e-source-other">請註明得知渠道</div>
+      </div>
+      <!-- [2026-12-12] 居住地區：畀 marketing 數各區（筲箕灣新校舍） -->
+      <div class="field">
+        <label>居住地區 <span class="req">*</span></label>
+        <select id="enrollDistrict">
+          <option value="">請選擇</option>
+          <optgroup label="香港島"><option>中西區</option><option>灣仔區</option><option>東區</option><option>南區</option></optgroup>
+          <optgroup label="九龍"><option>油尖旺區</option><option>深水埗區</option><option>九龍城區</option><option>黃大仙區</option><option>觀塘區</option></optgroup>
+          <optgroup label="新界"><option>荃灣區</option><option>葵青區</option><option>屯門區</option><option>元朗區</option><option>北區</option><option>大埔區</option><option>沙田區</option><option>西貢區</option><option>離島區</option></optgroup>
+          <option>香港以外</option>
+        </select>
+        <div class="err-msg" id="e-district">請選擇居住地區</div>
       </div>
     </div>
 
@@ -1453,7 +1463,9 @@ async function submitEnrollment() {
   const srcOther = document.getElementById('enrollSourceOther').value.trim();
   const okSrc = vf('enrollSource', !srcSel, 'e-source');
   const okOther = vf('enrollSourceOther', srcSel === '其他' && !srcOther, 'e-source-other');
-  if (!okSrc || !okOther) {
+  const district = document.getElementById('enrollDistrict').value;   // [2026-12-12] 居住地區（必填）
+  const okDist = vf('enrollDistrict', !district, 'e-district');
+  if (!okSrc || !okOther || !okDist) {
     document.getElementById('sourceSec').scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
@@ -1486,6 +1498,7 @@ async function submitEnrollment() {
                       ? document.getElementById('dogHealthText').value.trim() : '沒有',
     consentVersion: TC_VERSION,
     source:         srcSel === '其他' ? '其他：' + srcOther : srcSel,
+    district:       district,   // [2026-12-12] 居住地區
   };
   try {
     const res = await fetch(APPS_SCRIPT_URL, {
