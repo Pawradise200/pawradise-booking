@@ -1403,8 +1403,11 @@ function fillRecord(d) {
   _lvlSel.disabled = _lockLvl;
   document.getElementById('levelLockHint').style.display = _lockLvl ? 'block' : 'none';
   const noteEl = document.getElementById('foundNote');
+  // [2026-12-12] 試堂問卷開嘅檔（客戶類型留空）唔係酒店客，唔好講「只有酒店紀錄」
   if (noteEl) noteEl.textContent = window.HAS_ACADEMY ? ''
-    : '此電話目前只有酒店紀錄，屬首次報讀學院——資料已為您帶入，提交後專員會聯絡您確認學費及安排。';
+    : (String(d.customerType || '').indexOf('酒店') !== -1
+      ? '此電話目前只有酒店紀錄，屬首次報讀學院——資料已為您帶入，提交後專員會聯絡您確認學費及安排。'
+      : '已為您帶入試堂時填寫的資料，屬首次報讀學院——提交後專員會聯絡您確認學費及安排。');
   document.getElementById('foundName').textContent = d.ownerName;
   document.getElementById('foundDog').textContent  = d.dogName;
   document.getElementById('foundMsg').classList.add('show');
