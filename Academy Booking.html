@@ -1418,6 +1418,9 @@ function fillRecord(d) {
   window.TC_CONSENTED = DEMO_MODE || String(d.consentVersion || '').trim() === TC_VERSION;
   const _isSkeleton = !String(d.ownerName || '').trim();
   window.NEEDS_ENROLLMENT = window.HAS_ACADEMY && !window.TC_CONSENTED && _isSkeleton;
+  // [2026-12-12] 試堂問卷／CRM 已有得知渠道、居住地區 → 入學手續唔使再問
+  window.KNOWN_SOURCE   = String(d.knownSource || '').trim();
+  window.KNOWN_DISTRICT = String(d.knownDistrict || '').trim();
   window.TC_TOUCHED = true;   // [2026-09-13] 查完電話先顯示條款區
   applyEnrollmentMode();
 }
@@ -1428,6 +1431,7 @@ function fillRecord(d) {
 const TC_VERSION = '2026-11';
 window.TC_CONSENTED = false;       // 已同意現行版本（true＝條款區完全隱藏）
 window.NEEDS_ENROLLMENT = false;   // 入學手續模式（學院客未同意現行條款）
+window.KNOWN_SOURCE = ''; window.KNOWN_DISTRICT = '';   // [2026-12-12] 試堂問卷已答過就唔再問
 window.TC_TOUCHED = false;         // [2026-09-13 Erica 定] 輸入電話查詢後（或直接填表撳提交）先顯示條款區
 
 function applyEnrollmentMode() {
@@ -1440,7 +1444,15 @@ function applyEnrollmentMode() {
   const note = document.getElementById('enrollNote');
   if (note) note.classList.toggle('show', enroll);
   const srcSec = document.getElementById('sourceSec');   // [2026-09-29] 得知渠道只喺入學手續模式出現
-  if (srcSec) srcSec.style.display = enroll ? 'block' : 'none';
+  const knownSrc = !!window.KNOWN_SOURCE, knownDist = !!window.KNOWN_DISTRICT;
+  if (srcSec) srcSec.style.display = (enroll && !(knownSrc && knownDist)) ? 'block' : 'none';
+  const srcField = document.getElementById('enrollSource').closest('.field');
+  if (srcField) srcField.style.display = knownSrc ? 'none' : '';
+  if (knownSrc) document.getElementById('sourceOtherField').style.display = 'none';
+  const distField = document.getElementById('enrollDistrict').closest('.field');
+  if (distField) distField.style.display = knownDist ? 'none' : '';
+  const srcLabel = srcSec && srcSec.querySelector('.sec-label');
+  if (srcLabel) srcLabel.lastChild.textContent = knownSrc ? '居住地區' : (knownDist ? '得知渠道' : '得知渠道及居住地區');
   // 入學手續模式：收起預約相關區塊，淨返 主人資料＋狗狗資料＋條款
   //   （arrivalSec／paymentSec 本身預設隱藏、由其他邏輯開關，還原時還返 display:none）
   ['classSec', 'arrivalSec', 'transportSec', 'remarksSec', 'paymentSec'].forEach(id => {
@@ -1462,10 +1474,11 @@ async function submitEnrollment() {
   // [2026-09-29] 得知渠道（必填；揀「其他」要註明）
   const srcSel = document.getElementById('enrollSource').value;
   const srcOther = document.getElementById('enrollSourceOther').value.trim();
-  const okSrc = vf('enrollSource', !srcSel, 'e-source');
-  const okOther = vf('enrollSourceOther', srcSel === '其他' && !srcOther, 'e-source-other');
-  const district = document.getElementById('enrollDistrict').value;   // [2026-12-12] 居住地區（必填）
-  const okDist = vf('enrollDistrict', !district, 'e-district');
+  // [2026-12-12] 試堂問卷／CRM 已有答案就唔使再揀（後端會用返已有嘅）
+  const okSrc = window.KNOWN_SOURCE ? true : vf('enrollSource', !srcSel, 'e-source');
+  const okOther = window.KNOWN_SOURCE ? true : vf('enrollSourceOther', srcSel === '其他' && !srcOther, 'e-source-other');
+  const district = window.KNOWN_DISTRICT ? '' : document.getElementById('enrollDistrict').value;   // [2026-12-12] 居住地區（必填）
+  const okDist = window.KNOWN_DISTRICT ? true : vf('enrollDistrict', !district, 'e-district');
   if (!okSrc || !okOther || !okDist) {
     document.getElementById('sourceSec').scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
@@ -1498,7 +1511,7 @@ async function submitEnrollment() {
     dogHealth:      document.getElementById('dogHealthSel').value === 'yes'
                       ? document.getElementById('dogHealthText').value.trim() : '沒有',
     consentVersion: TC_VERSION,
-    source:         srcSel === '其他' ? '其他：' + srcOther : srcSel,
+    source:         window.KNOWN_SOURCE ? '' : (srcSel === '其他' ? '其他：' + srcOther : srcSel),
     district:       district,   // [2026-12-12] 居住地區
   };
   try {
@@ -1581,6 +1594,7 @@ function clearLookup() {
   // [2026-09-10] 清除查詢＝還原新學員狀態：條款區顯示（要剔）、預約區全開
   window.TC_CONSENTED = false;
   window.NEEDS_ENROLLMENT = false;
+  window.KNOWN_SOURCE = ''; window.KNOWN_DISTRICT = '';
   window.TC_TOUCHED = false;
   const _tcCk = document.getElementById('tcAgree');
   if (_tcCk) _tcCk.checked = false;

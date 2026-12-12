@@ -37,6 +37,9 @@
 .flag{display:inline-block;padding:2px 9px;border-radius:var(--pw-r-pill);background:var(--pw-danger-bg);color:var(--pw-danger);font-weight:900;font-size:12px;margin-left:6px;}
 .sum-title{font-size:11px;font-weight:900;letter-spacing:.07em;color:var(--pw-ink-mute);margin:4px 0 6px;}
 .warn-box{background:var(--pw-danger-bg);color:var(--pw-danger);border-radius:var(--pw-r-md);padding:10px 14px;font-weight:800;font-size:13px;margin-bottom:10px;display:none;}
+.lock-card{max-width:420px;margin:40px auto 0;border-top:4px solid var(--pw-gold);}
+.lock-txt{font-size:13px;font-weight:600;color:var(--pw-ink-mute);margin-bottom:12px;line-height:1.6;}
+input[type=password]{width:100%;padding:12px;border:var(--pw-stroke) solid var(--pw-cream-deep);border-radius:var(--pw-r-md);font-size:16px;font-weight:700;letter-spacing:.2em;}
 .sync-note{font-size:12px;font-weight:700;color:var(--pw-ink-faint);margin-top:10px;}
 </style>
 </head>
@@ -69,7 +72,16 @@
   <div class="spacer"></div>
 </header>
 
-<div class="container" id="formView">
+<div class="container" id="lockView">
+  <div class="sec lock-card">
+    <div class="sec-label"><svg class="ico"><use href="#ico-edit"/></svg>導師專用</div>
+    <p class="lock-txt">請導師輸入密碼開啟問卷，然後將 iPad 交俾家長填寫。</p>
+    <div class="field"><input type="password" id="pin" autocomplete="off" placeholder="導師密碼" onkeydown="if(event.key==='Enter')unlock()"><div class="err-msg" id="e-pin">密碼不正確</div></div>
+    <button class="btn-primary" id="unlockBtn" type="button" onclick="unlock()"><svg class="ico"><use href="#ico-check"/></svg><span>開啟問卷</span></button>
+  </div>
+</div>
+
+<div class="container" id="formView" style="display:none">
 
   <div class="sec">
     <div class="sec-label"><svg class="ico"><use href="#ico-paw"/></svg>一　狗狗資料</div>
@@ -141,6 +153,23 @@
 <script>
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz3M2vUVloPLx4Z3Kx0z6pJ7ccR507PRZwe-yiEmHtp-URgPWHSlk6mfBDrqsHp7pisEg/exec';
 
+// [2026-12-12] 導師密碼閘：同一個瀏覽器分頁內記住，關分頁就要再輸入
+let PIN = '';
+try { PIN = sessionStorage.getItem('pwTrialPin') || ''; } catch (e) {}
+function showView(id) { ['lockView', 'formView', 'doneView'].forEach(v => document.getElementById(v).style.display = v === id ? 'block' : 'none'); window.scrollTo(0, 0); }
+function lock(msg) { PIN = ''; try { sessionStorage.removeItem('pwTrialPin'); } catch (e) {} showView('lockView'); if (msg) { const e = document.getElementById('e-pin'); e.textContent = msg; e.classList.add('show'); } }
+async function unlock() {
+  const pin = document.getElementById('pin').value.trim(), e = document.getElementById('e-pin');
+  e.classList.remove('show'); if (!pin) return;
+  const btn = document.getElementById('unlockBtn'); btn.disabled = true;
+  let r = null;
+  try { r = await (await fetch(APPS_SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'trial_unlock', pin }) })).json(); } catch (err) {}
+  btn.disabled = false;
+  if (r && r.ok) { PIN = pin; try { sessionStorage.setItem('pwTrialPin', pin); } catch (err) {} document.getElementById('pin').value = ''; showView('formView'); }
+  else { e.textContent = (r && r.error) || '未能連線，請檢查網絡再試'; e.classList.add('show'); }
+}
+if (PIN) showView('formView');
+
 // 選項：radio＝單選，check＝多選
 document.querySelectorAll('.opts').forEach(box => {
   const type = box.dataset.type, items = box.textContent.split('|').map(s => s.trim()).filter(Boolean);
@@ -164,7 +193,7 @@ function err(id, bad) { const e = document.getElementById('e-' + id); if (e) e.c
 
 function collect() {
   return {
-    action: 'submit_trial_survey', timestamp: new Date().toISOString(),
+    action: 'submit_trial_survey', pin: PIN, timestamp: new Date().toISOString(),
     dogName: document.getElementById('dogName').value.trim(), breed: document.getElementById('breed').value.trim(),
     phone: document.getElementById('phone').value.replace(/\D/g, ''),
     age: val('age'), weight: val('weight'), sex: val('sex'), neutered: val('neutered'),
@@ -197,6 +226,7 @@ async function submitSurvey() {
   try {
     const res = await fetch(APPS_SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(p) });
     const r = await res.json(); synced = !!(r && r.ok);
+    if (r && r.locked) { btn.disabled = false; btn.lastChild.textContent = '提交問卷'; lock('密碼已更改，請導師重新輸入（家長答案仍保留）'); return; }
   } catch (e) { synced = false; }
   btn.disabled = false; btn.lastChild.textContent = '提交問卷';
   showSummary(p, synced);
@@ -221,9 +251,7 @@ function showSummary(p, synced) {
     row('健康飲食', p.health.join('、')) + row('最想一起做', p.goals.join('、')) +
     row('幾時開始', p.start) + row('居住地區', p.district) + row('得知渠道', p.source) +
     '<div class="sync-note">' + (synced ? '已自動記錄到 Leads 追蹤表及 CRM。' : '⚠️ 網絡未能同步，請老師截圖此頁，並手動將得知渠道及居住地區填入 Leads 追蹤表。') + '</div>';
-  document.getElementById('formView').style.display = 'none';
-  document.getElementById('doneView').style.display = 'block';
-  window.scrollTo(0, 0);
+  showView('doneView');
 }
 
 function resetForm() {
@@ -232,9 +260,7 @@ function resetForm() {
   document.querySelectorAll('.opt.on').forEach(o => o.classList.remove('on'));
   document.querySelectorAll('.err-msg.show').forEach(e => e.classList.remove('show'));
   document.getElementById('sourceOtherWrap').style.display = 'none';
-  document.getElementById('doneView').style.display = 'none';
-  document.getElementById('formView').style.display = 'block';
-  window.scrollTo(0, 0);
+  showView(PIN ? 'formView' : 'lockView');
 }
 </script>
 </body>
