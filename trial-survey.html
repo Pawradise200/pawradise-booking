@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Pawradise · 招生日試堂家長問卷</title>
+<link rel="stylesheet" href="pawradise-tokens.css">
+<link rel="stylesheet" href="pawradise.css">
+<style>
+/* [2026-12-12] 試堂家長問卷（取代 PAW-FRM-303 PDF）：iPad 填寫，提交後寫入 Leads 主表＋CRM，顯示老師摘要 */
+.sec.tone-gold{border-top:4px solid var(--pw-gold);}
+.sec.tone-red{border-left:4px solid var(--pw-danger);}
+.opts{display:flex;flex-wrap:wrap;gap:8px;}
+.opts.col{flex-direction:column;align-items:stretch;}
+.opt{display:inline-flex;align-items:center;gap:8px;padding:11px 15px;border-radius:var(--pw-r-pill);
+  border:var(--pw-stroke) solid var(--pw-cream-deep);background:var(--pw-paper);color:var(--pw-ink);
+  font-size:14px;font-weight:700;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;
+  transition:background .12s,border-color .12s,color .12s;min-height:44px;}
+.opts.col .opt{border-radius:var(--pw-r-md);}
+.opt .box{width:18px;height:18px;border-radius:50%;border:2px solid var(--pw-ink-faint);flex-shrink:0;position:relative;}
+.opt.check .box{border-radius:5px;}
+.opt.on{background:var(--pw-navy);border-color:var(--pw-navy);color:#fff;}
+.opt.on .box{border-color:#fff;background:#fff;}
+.opt.on .box::after{content:"";position:absolute;inset:3px;border-radius:inherit;background:var(--pw-navy);}
+.opts.error .opt{border-color:var(--pw-danger);}
+.foot{text-align:center;font-size:13px;font-weight:700;color:var(--pw-ink-mute);margin-top:14px;}
+.btn-primary{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;}
+.done-head{display:flex;align-items:center;gap:14px;border-top:4px solid var(--pw-success);}
+.done-head .ico{color:var(--pw-success);}
+.done-head b{display:block;font-size:17px;font-weight:900;color:var(--pw-navy-deep);}
+.done-head span{font-size:13px;font-weight:700;color:var(--pw-ink-mute);}
+.sum-row{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--pw-cream-deep);font-size:14px;}
+.sum-row:last-child{border-bottom:none;}
+.sum-row .k{width:96px;flex-shrink:0;font-weight:800;color:var(--pw-ink-mute);}
+.sum-row .v{font-weight:700;color:var(--pw-ink);}
+.flag{display:inline-block;padding:2px 9px;border-radius:var(--pw-r-pill);background:var(--pw-danger-bg);color:var(--pw-danger);font-weight:900;font-size:12px;margin-left:6px;}
+.sum-title{font-size:11px;font-weight:900;letter-spacing:.07em;color:var(--pw-ink-mute);margin:4px 0 6px;}
+.warn-box{background:var(--pw-danger-bg);color:var(--pw-danger);border-radius:var(--pw-r-md);padding:10px 14px;font-weight:800;font-size:13px;margin-bottom:10px;display:none;}
+.sync-note{font-size:12px;font-weight:700;color:var(--pw-ink-faint);margin-top:10px;}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="ico-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+<symbol id="ico-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+<symbol id="ico-paw" viewBox="0 0 24 24" fill="currentColor" stroke="none"><ellipse cx="6" cy="11" rx="2" ry="2.4"/><ellipse cx="10" cy="7.4" rx="2" ry="2.5"/><ellipse cx="14.5" cy="7.4" rx="2" ry="2.5"/><ellipse cx="18" cy="11" rx="2" ry="2.4"/><path d="M12 12.2c-2.6 0-4.7 2-4.7 4 0 1.7 1.5 2.3 2.6 2.3.9 0 1.4-.4 2.1-.4s1.2.4 2.1.4c1.1 0 2.6-.6 2.6-2.3 0-2-2.1-4-4.7-4z"/></symbol>
+<symbol id="ico-cap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1 2.7 3 6 3s6-2 6-3v-5"/></symbol>
+<symbol id="ico-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+<symbol id="ico-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></symbol>
+<symbol id="ico-van" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4h14v12H1z"/><path d="M15 8h4l3 3.5V16h-7z"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="17.5" cy="18.5" r="2"/></symbol>
+<symbol id="ico-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l1.6-4.2A2 2 0 0 1 6.5 6.5h11a2 2 0 0 1 1.9 1.3L21 12"/><path d="M2 12h20v4.5a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1V16H5.5v.5a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/><circle cx="6.5" cy="13.5" r=".6" fill="currentColor" stroke="none"/><circle cx="17.5" cy="13.5" r=".6" fill="currentColor" stroke="none"/></symbol>
+<symbol id="ico-walk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="M11 7l-2 4 3 2 1 7"/><path d="M9 11l-3 1-2 4"/><path d="M14 13l4 1 2 3"/></symbol>
+<symbol id="ico-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+<symbol id="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+<symbol id="ico-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+<symbol id="ico-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+<symbol id="ico-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="11" x2="12" y2="16"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
+<symbol id="ico-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
+<symbol id="ico-clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></symbol>
+<symbol id="ico-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></symbol>
+<symbol id="ico-message" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/></symbol>
+<symbol id="ico-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/></symbol>
+<symbol id="ico-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+</defs></svg>
+<header class="pw-header">
+  <div class="crest"><img src="assets/pawradise-crest.png" alt="Pawradise"></div>
+  <div class="htitle"><b>招生日試堂 家長問卷</b><span>約 2 分鐘 · 直接點選即可 · 資料只供老師安排試堂</span></div>
+  <div class="spacer"></div>
+</header>
+
+<div class="container" id="formView">
+
+  <div class="sec">
+    <div class="sec-label"><svg class="ico"><use href="#ico-paw"/></svg>一　狗狗資料</div>
+    <div class="r2">
+      <div class="field"><label>狗狗名字 <span class="req">*</span></label><input type="text" id="dogName" maxlength="30"><div class="err-msg" id="e-dogName">請填寫狗狗名字</div></div>
+      <div class="field"><label>品種</label><input type="text" id="breed" maxlength="30"></div>
+    </div>
+    <div class="field"><label>家長 WhatsApp <span class="req">*</span></label><input type="tel" id="phone" inputmode="numeric" maxlength="8" placeholder="8 位數字"><div class="err-msg" id="e-phone">請填寫 8 位數字電話</div></div>
+    <div class="field"><label>年齡</label><div class="opts" data-name="age" data-type="radio">1 歲以下|1–3 歲|4–7 歲|8 歲或以上</div></div>
+    <div class="field"><label>體重</label><div class="opts" data-name="weight" data-type="radio">5 kg 以下|5–10 kg|10–20 kg|20 kg 以上</div></div>
+    <div class="r2">
+      <div class="field"><label>性別</label><div class="opts" data-name="sex" data-type="radio">男生|女生</div></div>
+      <div class="field"><label>絕育</label><div class="opts" data-name="neutered" data-type="radio">已絕育|未絕育</div></div>
+    </div>
+  </div>
+
+  <div class="sec tone-gold">
+    <div class="sec-label"><svg class="ico"><use href="#ico-message"/></svg>二　狗狗現在令您頭痛的情況<span class="req-note">可選多項</span></div>
+    <div class="field"><div class="opts col" data-name="troubles" data-type="check">見到其他狗會吠、衝前或扯繩|見人見狗太興奮、撲人|怕陌生人、怕聲音、去新地方會縮|不讓人摸，抹腳剪甲很困難|獨留在家會吠或破壞|很少機會和其他狗狗玩|沒有特別困擾，想多些社交</div></div>
+    <div class="field"><label>影響</label><div class="opts" data-name="impact" data-type="radio">沒有影響|少少|有一定影響|很大</div></div>
+  </div>
+
+  <div class="sec tone-red">
+    <div class="sec-label"><svg class="ico"><use href="#ico-alert"/></svg>三　安全資料<span class="req-note">請如實點選，保障所有狗狗安全</span></div>
+    <div class="field"><label>咬傷過人或狗 <span class="req">*</span></label><div class="opts" data-name="bite" data-type="radio" data-req="1">從來沒有|有</div><div class="err-msg" id="e-bite">請選擇</div></div>
+    <div class="field"><label>低吼或露牙 <span class="req">*</span></label><div class="opts" data-name="growl" data-type="radio" data-req="1">不會|間中|經常</div><div class="err-msg" id="e-growl">請選擇</div></div>
+    <div class="field"><label>護食或護玩具 <span class="req">*</span></label><div class="opts" data-name="guard" data-type="radio" data-req="1">沒有|有|不清楚</div><div class="err-msg" id="e-guard">請選擇</div></div>
+    <div class="field"><label>健康及飲食</label><div class="opts" data-name="health" data-type="check">健康|正在服藥|食物敏感|只吃自備零食</div></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-label"><svg class="ico"><use href="#ico-check-circle"/></svg>四　情況改善之後，最想和牠一起做甚麼？<span class="req-note">可選多項</span></div>
+    <div class="field"><div class="opts" data-name="goals" data-type="check">一起去 café|行山、去公園|帶牠去旅行|放心讓牠和狗狗玩|放心寄住酒店|其他</div></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-label"><svg class="ico"><use href="#ico-calendar"/></svg>五　上課安排</div>
+    <div class="field"><label>幾時開始</label><div class="opts" data-name="start" data-type="radio">越快越好|下個月|未決定</div></div>
+    <div class="field"><label>居住地區 <span class="req">*</span></label>
+      <select id="district">
+        <option value="">請選擇</option>
+        <optgroup label="香港島"><option>中西區</option><option>灣仔區</option><option>東區</option><option>南區</option></optgroup>
+        <optgroup label="九龍"><option>油尖旺區</option><option>深水埗區</option><option>九龍城區</option><option>黃大仙區</option><option>觀塘區</option></optgroup>
+        <optgroup label="新界"><option>荃灣區</option><option>葵青區</option><option>屯門區</option><option>元朗區</option><option>北區</option><option>大埔區</option><option>沙田區</option><option>西貢區</option><option>離島區</option></optgroup>
+        <option>香港以外</option>
+      </select>
+      <div class="err-msg" id="e-district">請選擇居住地區</div>
+    </div>
+    <div class="field"><label>請問您最初從哪裡認識 Pawradise？ <span class="req">*</span></label>
+      <div class="opts" data-name="source" data-type="radio" data-req="1">Instagram|Facebook|小紅書|Threads|Google 搜尋／地圖|AI 搜尋（ChatGPT 等）|朋友介紹|街上見到（門面／傳單）|品種群組|其他</div>
+      <div class="err-msg" id="e-source">請選擇</div>
+    </div>
+    <div class="field" id="sourceOtherWrap" style="display:none"><label>請註明 <span class="req">*</span></label><input type="text" id="sourceOther" maxlength="40"><div class="err-msg" id="e-sourceOther">請註明</div></div>
+  </div>
+
+  <button class="btn-primary" id="submitBtn" type="button" onclick="submitSurvey()"><svg class="ico"><use href="#ico-check"/></svg><span>提交問卷</span></button>
+  <p class="foot">多謝您！老師會因應您的答案為狗狗安排今日的試堂。</p>
+</div>
+
+<div class="container" id="doneView" style="display:none">
+  <div class="sec done-head">
+    <svg class="ico ico-lg"><use href="#ico-check-circle"/></svg>
+    <div><b>多謝！問卷已提交</b><span>請將 iPad 交返老師</span></div>
+  </div>
+  <div class="sec" id="summary"></div>
+  <button class="btn-primary btn-gold" type="button" onclick="resetForm()"><svg class="ico"><use href="#ico-edit"/></svg><span>下一位家長</span></button>
+</div>
+
+<script>
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz3M2vUVloPLx4Z3Kx0z6pJ7ccR507PRZwe-yiEmHtp-URgPWHSlk6mfBDrqsHp7pisEg/exec';
+
+// 選項：radio＝單選，check＝多選
+document.querySelectorAll('.opts').forEach(box => {
+  const type = box.dataset.type, items = box.textContent.split('|').map(s => s.trim()).filter(Boolean);
+  box.textContent = '';
+  items.forEach(t => {
+    const b = document.createElement('div');
+    b.className = 'opt' + (type === 'check' ? ' check' : ''); b.dataset.v = t;
+    b.innerHTML = '<span class="box"></span><span></span>'; b.lastChild.textContent = t;
+    b.addEventListener('click', () => {
+      if (type === 'radio') box.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o === b));
+      else b.classList.toggle('on');
+      box.classList.remove('error');
+      if (box.dataset.name === 'source') document.getElementById('sourceOtherWrap').style.display = val('source') === '其他' ? 'block' : 'none';
+    });
+    box.appendChild(b);
+  });
+});
+function val(name) { const o = document.querySelector('.opts[data-name="' + name + '"] .opt.on'); return o ? o.dataset.v : ''; }
+function vals(name) { return [...document.querySelectorAll('.opts[data-name="' + name + '"] .opt.on')].map(o => o.dataset.v); }
+function err(id, bad) { const e = document.getElementById('e-' + id); if (e) e.classList.toggle('show', bad); return !bad; }
+
+function collect() {
+  return {
+    action: 'submit_trial_survey', timestamp: new Date().toISOString(),
+    dogName: document.getElementById('dogName').value.trim(), breed: document.getElementById('breed').value.trim(),
+    phone: document.getElementById('phone').value.replace(/\D/g, ''),
+    age: val('age'), weight: val('weight'), sex: val('sex'), neutered: val('neutered'),
+    troubles: vals('troubles'), impact: val('impact'),
+    bite: val('bite'), growl: val('growl'), guard: val('guard'), health: vals('health'),
+    goals: vals('goals'), start: val('start'),
+    district: document.getElementById('district').value,
+    source: val('source') === '其他' ? '其他：' + document.getElementById('sourceOther').value.trim() : val('source'),
+  };
+}
+
+function validate(p) {
+  let ok = true;
+  ok = err('dogName', !p.dogName) && ok;
+  ok = err('phone', !/^[2-9]\d{7}$/.test(p.phone)) && ok;
+  ['bite', 'growl', 'guard', 'source'].forEach(n => {
+    const bad = !val(n); err(n, bad); document.querySelector('.opts[data-name="' + n + '"]').classList.toggle('error', bad); ok = !bad && ok;
+  });
+  ok = err('district', !p.district) && ok;
+  if (val('source') === '其他') ok = err('sourceOther', !document.getElementById('sourceOther').value.trim()) && ok;
+  if (!ok) { const first = document.querySelector('.err-msg.show'); if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  return ok;
+}
+
+async function submitSurvey() {
+  const p = collect();
+  if (!validate(p)) return;
+  const btn = document.getElementById('submitBtn'); btn.disabled = true; btn.lastChild.textContent = '提交中…';
+  let synced = false;
+  try {
+    const res = await fetch(APPS_SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(p) });
+    const r = await res.json(); synced = !!(r && r.ok);
+  } catch (e) { synced = false; }
+  btn.disabled = false; btn.lastChild.textContent = '提交問卷';
+  showSummary(p, synced);
+}
+
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
+function showSummary(p, synced) {
+  const flags = [];
+  if (p.bite === '有') flags.push('曾咬傷人或狗');
+  if (p.growl === '經常') flags.push('經常低吼／露牙');
+  if (p.guard === '有') flags.push('護食／護玩具');
+  const row = (k, v, f) => '<div class="sum-row"><div class="k">' + k + '</div><div class="v">' + (v ? esc(v) : '—') + (f ? '<span class="flag">留意</span>' : '') + '</div></div>';
+  document.getElementById('summary').innerHTML =
+    '<div class="sum-title">老師用摘要</div>' +
+    (flags.length ? '<div class="warn-box" style="display:block">安全提示：' + esc(flags.join('、')) + '</div>' : '') +
+    row('狗狗', p.dogName + (p.breed ? '（' + p.breed + '）' : '')) +
+    row('電話', p.phone) +
+    row('年齡／體重', [p.age, p.weight].filter(Boolean).join('／')) +
+    row('性別／絕育', [p.sex, p.neutered].filter(Boolean).join('／')) +
+    row('困擾', p.troubles.join('、')) + row('影響', p.impact) +
+    row('咬傷過', p.bite, p.bite === '有') + row('低吼露牙', p.growl, p.growl === '經常') + row('護食護玩具', p.guard, p.guard === '有') +
+    row('健康飲食', p.health.join('、')) + row('最想一起做', p.goals.join('、')) +
+    row('幾時開始', p.start) + row('居住地區', p.district) + row('得知渠道', p.source) +
+    '<div class="sync-note">' + (synced ? '已自動記錄到 Leads 追蹤表及 CRM。' : '⚠️ 網絡未能同步，請老師截圖此頁，並手動將得知渠道及居住地區填入 Leads 追蹤表。') + '</div>';
+  document.getElementById('formView').style.display = 'none';
+  document.getElementById('doneView').style.display = 'block';
+  window.scrollTo(0, 0);
+}
+
+function resetForm() {
+  document.querySelectorAll('input').forEach(i => i.value = '');
+  document.getElementById('district').value = '';
+  document.querySelectorAll('.opt.on').forEach(o => o.classList.remove('on'));
+  document.querySelectorAll('.err-msg.show').forEach(e => e.classList.remove('show'));
+  document.getElementById('sourceOtherWrap').style.display = 'none';
+  document.getElementById('doneView').style.display = 'none';
+  document.getElementById('formView').style.display = 'block';
+  window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>
