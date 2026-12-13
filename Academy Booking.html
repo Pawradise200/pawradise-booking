@@ -687,7 +687,7 @@
         </div>
         <div class="field">
           <label>地址 <span class="req">*</span></label>
-          <input type="text" id="trAddress" placeholder="大廈名稱及街道，例：將軍澳帝景灣7座">
+          <input type="text" id="trAddress" placeholder="大廈名稱及街道，例：將軍澳帝景灣7座" oninput="calcTransport()">
           <div class="hint">請確保大廈樓下可供私家車停泊交收，接送只限地面。</div>
         </div>
         <div class="field" id="trLessonsField" style="display:none">
@@ -1276,6 +1276,7 @@ async function doLookup() {
       { onWaiting: () => setLookupLoading(false) });
     window._acVoucher = (json && json.voucher) || null;   // [2026-11-06] 現金券
     window._acReserve = (json && json.reserve) || null;   // [2026-11-06] 保留金額
+    window._acTrShared = (json && Array.isArray(json.trShared)) ? json.trShared : [];   // [2026-12-13] 同家庭已付車費嘅堂
     if (json.found && (json.data || (Array.isArray(json.dogs) && json.dogs.length))) {
    const upcomingClasses = json.upcomingClasses || [];
       const dogs = (Array.isArray(json.dogs) && json.dogs.length) ? json.dogs : [json.data];
@@ -2181,6 +2182,20 @@ function trSelectedIds() {
   return [...document.querySelectorAll('input[name=trcls]:checked')].map(cb => cb.value);
 }
 
+// [2026-12-13 店長定] 一家人一齊接送只收一份：同一電話、同一堂、同一接送地址（＋同一接送方式），
+//   同家庭已有報名付咗嗰堂車費 → 今次嗰堂免收。資料由後端查客人時回傳（json.trShared），
+//   後端提交時會再按最新記錄計一次（以後端為準）。地址比對同後端 trNormAddr_ 一樣。
+function trNormAddr(s) {
+  return String(s || '').toLowerCase().replace(/[\s,，.。、:：;；#\-\/()（）'’"]/g, '');
+}
+function trSharedIds(mode) {
+  const list = window._acTrShared || [];
+  const a = trNormAddr(document.getElementById('trAddress').value);
+  if (!a || !list.length) return [];
+  return trSelectedIds().filter(id =>
+    list.some(x => x && x.a === a && x.m === mode && Array.isArray(x.ids) && x.ids.indexOf(id) !== -1));
+}
+
 function calcTransport() {
   const val = document.querySelector('input[name=transport]:checked')?.value || '不需要';
   const detail = document.getElementById('trDetail');
@@ -2200,16 +2215,20 @@ function calcTransport() {
   if (!dp) { priceBox.style.display = 'none'; return; }
   const isBoth = val === '接+送';
   const nSel = trSelectedIds().length;
-  const n = document.querySelectorAll('input[name=cls]:checked').length ? nSel : 1;  // 未揀堂時先當一程預覽
+  const hasCls = document.querySelectorAll('input[name=cls]:checked').length > 0;
+  const shared = hasCls ? trSharedIds(val) : [];   // [2026-12-13] 同家庭已付車費嘅堂
+  const n = hasCls ? Math.max(0, nSel - shared.length) : 1;  // 未揀堂時先當一程預覽
   const perOrig = isBoth ? dp * 2 : dp;
   const perDisc = Math.round(perOrig * 0.8);
+  window._trFullFee = hasCls ? perDisc * nSel : 0;   // 未扣同家庭共用前（交後端核對用）
   const origTotal = perOrig * Math.max(n, 0);
   const discTotal = perDisc * Math.max(n, 0);
-  document.getElementById('trPriceType').textContent = val + (n > 1 ? ' × ' + n + ' 堂' : '');
+  document.getElementById('trPriceType').textContent = val + (n > 1 ? ' × ' + n + ' 堂' : '') +
+    (shared.length ? '（另 ' + shared.length + ' 堂同家庭已付車費，免收）' : '');
   document.getElementById('trPriceOrig').textContent = '$' + origTotal;
   document.getElementById('trPriceFinal').textContent = '$' + discTotal;
   document.getElementById('trPriceAmt').textContent = '$' + discTotal;
-  priceBox.style.display = n === 0 ? 'none' : 'block';
+  priceBox.style.display = (n === 0 && !shared.length) ? 'none' : 'block';
   // [2026-11-06] 現金券
   const vc = window._acVoucher, vcRow = document.getElementById('trVcRow'), vcNote = document.getElementById('trVcNote');
   if (vc && vc.usable && discTotal > 0) {
@@ -2364,6 +2383,7 @@ classIds:     [...document.querySelectorAll('input[name=cls]:checked')].map(c =>
     trAddress:    document.getElementById('trAddress').value.trim(),
     trFee:        (document.querySelector('input[name=transport]:checked')?.value === '不需要') ? '$0' : (document.getElementById('trPriceAmt')?.textContent || '$0'),   // [Bug2 修復] 自行到校一律 $0
     trClassIds:   trSelectedIds(),
+    trFeeFull:    (document.querySelector('input[name=transport]:checked')?.value === '不需要') ? '$0' : ('$' + (window._trFullFee || 0)),   // [2026-12-13] 未扣同家庭共用前
     useVoucher:   !!(window._acVoucher && window._acVoucher.usable && document.getElementById('trUseVc')?.checked),   // [2026-11-06]
     useReserve:   !!(window._acReserve && Number(window._acReserve.balance) > 0 && document.getElementById('trUseRsv')?.checked),   // [2026-11-06]
     remarks:      document.getElementById('remarks').value.trim(),
