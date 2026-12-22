@@ -178,6 +178,14 @@ body.submitted #paidView{display:block}
 .pay-info{display:flex;flex-direction:column;gap:6px;background:var(--pw-cream-soft);border:1.5px solid var(--pw-cream-deep);border-radius:var(--pw-r-md);padding:12px 14px;font-size:.8rem;font-weight:700;margin-top:8px}
 .wa-btn{display:flex;align-items:center;justify-content:center;gap:8px;height:46px;background:var(--pw-navy-deep);color:#FFD98A;border-radius:var(--pw-r-pill);font-weight:900;font-size:.9rem;margin-top:8px;text-decoration:none;box-shadow:var(--pw-shadow-card)}
 
+/* [2026-12-22] 本屆已完結（GT_CLOSED=true）：收起報名、名額、活動詳情、開榜預告 */
+.closed-only{display:none}
+body.closed .closed-only{display:block}
+body.closed .open-only{display:none}
+.cl-card{background:var(--pw-paper);border-radius:var(--pw-r-lg);box-shadow:var(--pw-shadow-card);padding:20px 22px}
+.cl-card h2{font-size:1.3rem;color:var(--pw-ink);margin-bottom:8px}
+.cl-card p{font-size:.9rem;font-weight:600;line-height:1.75}
+
 footer{background:var(--pw-navy-deep);color:#B9C7DA;text-align:center;padding:34px 20px;font-size:.75rem;font-weight:600;margin-top:48px}
 footer a{color:var(--pw-gold);font-weight:900;text-decoration:none}
 </style>
@@ -201,8 +209,19 @@ footer a{color:var(--pw-gold);font-weight:900;text-decoration:none}
 </header>
 
 
+<!-- ======================= 本屆已完結 ======================= -->
+<section class="closed-only" style="padding-top:18px">
+  <div class="wrap">
+    <div class="cl-card">
+      <h2>本屆已完結</h2>
+      <p>第一屆狗狗呈分試已於 2026 年 10 月 24 日順利完成，多謝每一位參加的家長和狗狗。</p>
+      <p>下一屆日期稍後公布。已參加的狗狗，成績及電子證書可於 my Pawradise 學生專屬頁查看。</p>
+    </div>
+  </div>
+</section>
+
 <!-- ======================= 一起返學 ======================= -->
-<section style="padding-top:12px">
+<section class="open-only" style="padding-top:12px">
   <div class="wrap">
     <div class="tg-card">
       <div class="eb">Why This Day Is Special</div>
@@ -251,7 +270,7 @@ footer a{color:var(--pw-gold);font-weight:900;text-decoration:none}
 </section>
 
 <!-- ======================= 犬種榮譽榜 ======================= -->
-<section id="boards" style="padding-top:10px">
+<section id="boards" class="open-only" style="padding-top:10px">
   <div class="wrap">
     <div class="sec-eb">Breed Honour Roll</div>
     <h2 class="sec-h">犬種榮譽榜・10 月 24 日開榜</h2>
@@ -285,7 +304,7 @@ footer a{color:var(--pw-gold);font-weight:900;text-decoration:none}
 </section>
 
 <!-- ======================= 活動詳情 ======================= -->
-<section style="padding-top:10px">
+<section class="open-only" style="padding-top:10px">
   <div class="wrap">
     <div class="sec-eb">Event Info</div>
     <h2 class="sec-h">活動詳情</h2>
@@ -326,7 +345,7 @@ footer a{color:var(--pw-gold);font-weight:900;text-decoration:none}
 </section>
 
 <!-- ======================= 報名登記 ======================= -->
-<section id="signup" style="padding-top:10px">
+<section id="signup" class="open-only" style="padding-top:10px">
   <div class="wrap">
     <div class="sec-eb">Sign Up</div>
     <h2 class="sec-h">報名登記</h2>
@@ -617,6 +636,8 @@ footer a{color:var(--pw-gold);font-weight:900;text-decoration:none}
 <script>
 // ====== 部署設定（deploy 時填）======
 var API_URL = 'https://script.google.com/macros/s/AKfycbwVzJhnMvs2o0aTjGx8jzSNyATIiBfkPjus2VN6beyw9clpUhjsQrK6PYqJX4CH7n3m/exec';   // grading-backend Web App URL（/exec 結尾）；空字串＝報名未開放
+var GT_CLOSED = true;   // [2026-12-22 Erica 批] 第一屆已完結。下一屆開放報名：改 false，並更新日期／價錢／場次
+if (GT_CLOSED) document.body.classList.add('closed');
 var IS_ACADEMY = new URLSearchParams(location.search).get('mode') === 'academy';
 
 if (IS_ACADEMY) document.body.classList.add('academy');
@@ -663,7 +684,7 @@ function raceQuota(url, onOk, onFail){
 }
 
 function loadQuota(){
-  if (!API_URL) { document.getElementById('quotaLine').textContent = ''; return; }
+  if (!API_URL || GT_CLOSED) { document.getElementById('quotaLine').textContent = ''; return; }
   var line = document.getElementById('quotaLine');
   var chip = document.getElementById('quotaInline');
   line.textContent = '名額查詢中⋯⋯';
@@ -725,6 +746,7 @@ function showErr(msg){
 var TERMS_VERSION = '2026-09-20';   // 條款每次修訂要同步改呢度同條款尾嗰行
 
 function submitForm(){
+  if (GT_CLOSED) return;
   var box = document.getElementById('errBox'); box.style.display = 'none';
   var breedSel = document.getElementById('breed');
   var breedOpt = breedSel.options[breedSel.selectedIndex];

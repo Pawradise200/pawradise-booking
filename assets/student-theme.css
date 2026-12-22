@@ -33,3 +33,12 @@
 .pp-hs.nw{animation:hsnw .8s .15s cubic-bezier(.3,1.6,.5,1) backwards}
 @keyframes hsnw{from{opacity:0;scale:.4}}
 @media(prefers-reduced-motion:reduce){.pp-hs.nw{animation:none}}
+/* 呈分試成績（賽後） */
+.gt.gt-past{background:#fff;color:#1F3552}
+.gt-past .gt-top{gap:14px}
+.gt-past .gt-top img{width:58px;height:58px;padding:6px;border-radius:50%;background:#F5F0E8}
+.container .gt-past .gt-t{font:600 19px/1.3 "Noto Serif HK",serif;color:#1F3552}
+.container .gt-past .gt-s{font:italic 600 16px/1.2 "Cormorant Garamond",serif;color:#4A5B73}
+.container .gt-past .gt-b{font-weight:400;font-size:14px;color:#4A5B73}
+.gt-past .gt-a{background:#1F3552;color:#fff;font-weight:500;font-size:15px}
+.gt-past .gt-a.alt{background:#fff;color:#1F3552;border:1.5px solid #1F3552;padding:9.5px}
