@@ -1,0 +1,34 @@
+/* [2026-12-22 Erica 批] 學生專屬頁：跟 Brand Book 2026（深藍頂欄＋文字 logo、思源宋體標題）。只限 student/index.html，唔影響預約頁 */
+:root{--pw-font-sans:"Noto Sans HK",sans-serif;--pw-font-display:"Noto Serif HK",serif;--pw-navy:#1F3552;--pw-gold-deep:#4A5B73;--pw-ink-mute:#4A5B73;--pw-ink-faint:#5A6B82;--pw-shadow-card:0 2px 12px rgba(31,53,82,.07);--pw-shadow-header:none}
+.pw-header{background:#1F3552;border-bottom:3px solid #F4B860;padding:13px 18px;justify-content:space-between}
+.pw-header>img{width:132px;height:auto;display:block}
+.pw-header .pt{text-align:right;color:#fff}
+.pw-header .pt b{display:block;font:500 14px/1.3 "Noto Sans HK",sans-serif;letter-spacing:.04em}
+.pw-header .pt i{display:block;font:italic 600 15px/1.1 "Cormorant Garamond",serif}
+.container :is(.sec,.share-btn,.btn,.foot-note,.demo-bar),.container .sec :is(b,span,div,p,button,label){font-weight:500}
+.container .sec-label{font:600 19px/1.3 "Noto Serif HK",serif;letter-spacing:.03em;color:#1F3552;text-transform:none;margin-bottom:14px}
+.container .cape-note{font-weight:400;margin-bottom:22px}
+.container .cape-note:last-child{margin-bottom:0}
+.share-btn{border:1.5px solid #1F3552;background:#fff}
+.demo-bar{background:#E8DECD;color:#1F3552}
+.mh{display:flex;align-items:baseline;gap:9px;margin:2px 0 13px}
+.container .sec .mh b{font:600 16px/1.3 "Noto Serif HK",serif;color:#1F3552}
+.container .sec .mh i{font:italic 600 16px/1.2 "Cormorant Garamond",serif;color:#4A5B73}
+.mg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 8px;margin-bottom:14px;text-align:center}
+.mg img{display:block;width:84px;height:84px;margin:0 auto 7px;object-fit:contain}
+.mg img.wide{width:100px;max-width:100%}
+.mg .soon img{opacity:.42}
+.mg .miss img{filter:grayscale(1);opacity:.5}
+.mg b{display:block;font-size:14px;line-height:1.35;color:#1F3552}
+.mg span{display:block;font-size:12px;line-height:1.45;color:#4A5B73}
+.mg-more{display:block;margin:0 auto 12px;min-height:44px;padding:0 18px;border:1.5px solid #1F3552;border-radius:22px;background:#fff;color:#1F3552;font:500 14px "Noto Sans HK",sans-serif}
+/* House 邀請橫幅 */
+.hv{display:flex;align-items:center;width:100%;text-align:left;gap:12px;border:1.5px solid #F4B860;border-radius:20px;background:#FFFDF9;color:#1F3552;padding:10px 14px;margin:0 0 16px;min-height:88px;cursor:pointer;font-family:"Noto Sans HK",sans-serif}
+.hv img{width:92px;flex-shrink:0}
+.hv .tx{flex:1;min-width:0}
+.hv b{display:block;font:600 18px/1.35 "Noto Serif HK",serif;text-wrap:balance;overflow-wrap:anywhere}
+.hv i{display:block;font:italic 600 16px/1.2 "Cormorant Garamond",serif;color:#4A5B73}
+.hv .go{flex-shrink:0;background:#1F3552;color:#fff;border-radius:20px;padding:9px 15px;font-weight:500;font-size:15px}
+.pp-hs.nw{animation:hsnw .8s .15s cubic-bezier(.3,1.6,.5,1) backwards}
+@keyframes hsnw{from{opacity:0;scale:.4}}
+@media(prefers-reduced-motion:reduce){.pp-hs.nw{animation:none}}
