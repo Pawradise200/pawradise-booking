@@ -23,8 +23,9 @@
 .mg span{display:block;font-size:12px;line-height:1.45;color:#4A5B73}
 .mg-more{display:block;margin:0 auto 12px;min-height:44px;padding:0 18px;border:1.5px solid #1F3552;border-radius:22px;background:#fff;color:#1F3552;font:500 14px "Noto Sans HK",sans-serif}
 /* House 邀請橫幅 */
-.hv{display:flex;align-items:center;width:100%;text-align:left;gap:12px;border:1.5px solid #F4B860;border-radius:20px;background:#FFFDF9;color:#1F3552;padding:10px 14px;margin:0 0 16px;min-height:88px;cursor:pointer;font-family:"Noto Sans HK",sans-serif}
-.hv img{width:92px;flex-shrink:0}
+.hv{display:flex;flex-wrap:wrap;align-items:center;overflow:hidden;width:100%;text-align:left;gap:12px;border:1.5px solid #F4B860;border-radius:20px;background:#FFFDF9;color:#1F3552;padding:10px 14px;margin:0 0 16px;min-height:88px;cursor:pointer;font-family:"Noto Sans HK",sans-serif}
+.hv img{display:block;flex:0 0 calc(100% + 28px);width:calc(100% + 28px);height:auto;margin:0 -14px 2px;border-bottom:2px solid #1F3552}
+@media (min-width:600px){.hv{flex-wrap:nowrap;gap:20px;padding:10px 20px 10px 0}.hv img{flex:0 0 270px;width:270px;margin:0 0 -10px;border-bottom:0}}
 .hv .tx{flex:1;min-width:0}
 .hv b{display:block;font:600 18px/1.35 "Noto Serif HK",serif;text-wrap:balance;overflow-wrap:anywhere}
 .hv i{display:block;font:italic 600 16px/1.2 "Cormorant Garamond",serif;color:#4A5B73}

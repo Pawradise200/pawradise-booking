@@ -274,7 +274,7 @@
 .foot-note{text-align:center;font-size:12px;font-weight:700;color:var(--pw-ink-faint);line-height:1.7;margin-top:6px;}
 .foot-note a{color:var(--pw-ink-mute);}
 </style>
-<link rel="stylesheet" href="../assets/student-theme.css?v=1222">
+<link rel="stylesheet" href="../assets/student-theme.css?v=1222b">
 </head>
 <body>
 
@@ -769,7 +769,7 @@ function renderHouse(d, fresh){
   st.onclick = () => HouseReveal.view({ names: [d.dogName || '狗狗'], house: houseOf(d), avatar: ava });
   if (h || !d.houseReady) return;
   const names = houseNames();
-  slot.innerHTML = `<button type="button" class="hv"><img src="../assets/dachshund-play.svg" alt=""><span class="tx"><b>${esc(names.length > 1 ? names.join('、') : d.dogName || '狗狗')} 的 House 已準備好</b><i>Meet your House</i></span><span class="go">揭曉</span></button>`;
+  slot.innerHTML = `<button type="button" class="hv"><img src="../assets/house-five.webp" width="1080" height="617" alt=""><span class="tx"><b>${esc(names.length > 1 ? names.join('、') : d.dogName || '狗狗')} 的 House 已準備好</b><i>Meet your House</i></span><span class="go">揭曉</span></button>`;
   slot.firstChild.onclick = () => HouseReveal.open({
     names: names, card: document.querySelector('#dogIdWrap .pp'), reveal: houseReveal, avatar: ava,
     onDone: hs => { familyDogs().forEach(x => { if (x.houseReady) { x.house = hs; x.houseReady = false; HOUSE_NOW[x.token || x.dogName] = hs; } }); if (!FAMILY.demo) cacheSet(FAMILY); },
