@@ -807,7 +807,7 @@ function renderPoints(d, all){
   $('ptsMore').style.display = !all && log.length > 4 ? 'block' : 'none';
   $('ptsMore').onclick = () => renderPoints(d, true);
   $('ptsNote').textContent = (log.length ? '參加學校活動和遊戲所得的分數，會同時為所屬的 House 加分。' : '參加學校活動和遊戲，便可以得到個人積分，並為所屬的 House 加分。')
-    + (familyDogs().length > 1 ? '活動以家庭為單位計分，同一家庭的狗狗一起得分，House 只加一次。' : '') + '個人積分只會在此頁顯示。';
+    + (familyDogs().length > 1 ? '以家庭為單位的遊戲，House 只加一次分。' : '') + '個人積分只會在此頁顯示。';
 }
 
 let FAMILY = null;
