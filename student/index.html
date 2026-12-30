@@ -274,7 +274,7 @@
 .foot-note{text-align:center;font-size:12px;font-weight:700;color:var(--pw-ink-faint);line-height:1.7;margin-top:6px;}
 .foot-note a{color:var(--pw-ink-mute);}
 </style>
-<link rel="stylesheet" href="../assets/student-theme.css?v=1222c">
+<link rel="stylesheet" href="../assets/student-theme.css?v=1230">
 </head>
 <body>
 
@@ -352,6 +352,15 @@
     <div class="sec" id="secVote" style="display:none">
       <div class="sec-label" id="voteTitle">活動投票</div>
       <div id="voteBody"></div>
+    </div>
+
+    <!-- [2026-12-30 Erica 批] 個人積分：只在自己專屬頁顯示，不公布 -->
+    <div class="sec" id="secPts" style="display:none">
+      <div class="sec-label">個人積分</div>
+      <div class="pts"><b id="ptsTotal">0</b><span>分</span><i>Personal Points</i></div>
+      <div id="ptsLog"></div>
+      <button type="button" class="mg-more" id="ptsMore" style="display:none">查看全部</button>
+      <p class="cape-note" id="ptsNote"></p>
     </div>
 
     <div class="sec" id="secCape">
@@ -785,6 +794,22 @@ function renderHouse(d, fresh){
   });
 }
 
+// ── [2026-12-30 Erica 批] 個人積分 ──
+//   後台 studentLookup：points＝{ total, log:[{date,item,pts}] }；後台未更新或校友未有紀錄就不顯示。這裏不提 House 名，以免未揭曉先洩露
+function renderPoints(d, all){
+  const p = d.points, log = (p && p.log) || [];
+  const show = !!p && (log.length > 0 || String(d.linkStatus || '').trim() !== '校友');
+  $('secPts').style.display = show ? 'block' : 'none';
+  if (!show) return;
+  $('ptsTotal').textContent = Number(p.total) || 0;
+  $('ptsLog').innerHTML = (all ? log : log.slice(0, 4)).map(x =>
+    `<div class="pt-r"><span class="n">${esc(x.item)}</span><span class="d">${esc(ymd(x.date))}</span><span class="v">+${Number(x.pts) || 0}</span></div>`).join('');
+  $('ptsMore').style.display = !all && log.length > 4 ? 'block' : 'none';
+  $('ptsMore').onclick = () => renderPoints(d, true);
+  $('ptsNote').textContent = (log.length ? '參加學校活動和遊戲所得的分數，會同時為所屬的 House 加分。' : '參加學校活動和遊戲，便可以得到個人積分，並為所屬的 House 加分。')
+    + (familyDogs().length > 1 ? '以家庭為單位的遊戲，House 只加一次分。' : '') + '個人積分只會在此頁顯示。';
+}
+
 let FAMILY = null;
 function familyDogs(){ return (FAMILY && FAMILY.dogs && FAMILY.dogs.length) ? FAMILY.dogs : (FAMILY ? [FAMILY.data] : []); }
 function renderStudent(json, token){
@@ -843,6 +868,7 @@ function renderDog(idx, fallbackToken){
     $('secLadder').style.display = 'block';
   }
 
+  renderPoints(d);
   renderCape(d);
 
   let att = '';
@@ -1252,7 +1278,7 @@ function demoData(){
       { dogName: '豆豆', classDate: iso(10), status: 'upcoming', classLabel: 'S1 狗狗幼稚園', lessonNum: '第 3 堂', classTime: '11:00–17:00' } ],
     dogs: [{ token: '', dogName: '豆豆', breed: '柯基', gender: '男', avatarUrl: '../assets/demo-dog.jpg', dob: '2024-05-01', chipLast4: '1234', dogId: '',
       courseLevel: 'S1', behavioralLevel: 'B+', s1Total: 9, s1Attended: 1, termStart: iso(-7), termExpiry: iso(83),
-      linkStatus: '有效', houseReady: true, reports: [], grading: null }] };
+      linkStatus: '有效', houseReady: true, points: { total: 13, log: [{ date: iso(-3), item: '123 紅綠燈', pts: 10 }, { date: iso(-3), item: '參加活動', pts: 3 }] }, reports: [], grading: null }] };
 }
 function startDemo(){
   const json = demoData();

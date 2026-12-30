@@ -42,3 +42,13 @@
 .container .gt-past .gt-b{font-weight:400;font-size:14px;color:#4A5B73}
 .gt-past .gt-a{background:#1F3552;color:#fff;font-weight:500;font-size:15px}
 .gt-past .gt-a.alt{background:#fff;color:#1F3552;border:1.5px solid #1F3552;padding:9.5px}
+/* [2026-12-30 Erica 批] 個人積分 */
+.pts{display:flex;align-items:baseline;gap:6px;margin:0 0 10px;color:#1F3552}
+.container .sec .pts b{font:600 44px/1 "Noto Serif HK",serif}
+.container .sec .pts span{font-size:16px}
+.pts i{margin-left:auto;font:italic 600 16px/1.2 "Cormorant Garamond",serif;color:#4A5B73}
+.pt-r{display:flex;align-items:baseline;gap:10px;padding:11px 0;border-top:1px solid #E8DECD;color:#1F3552}
+.pt-r .n{flex:1;min-width:0;font-size:15px;overflow-wrap:anywhere}
+.pt-r .d{font-size:13px;color:#4A5B73;white-space:nowrap}
+.pt-r .v{min-width:38px;text-align:right;font-size:16px;white-space:nowrap}
+#ptsLog{margin-bottom:12px}
